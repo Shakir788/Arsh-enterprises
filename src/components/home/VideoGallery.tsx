@@ -2,29 +2,9 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { VIDEOS } from "@/lib/videos";
 
 const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
-
-const VIDEOS = [
-  {
-    title: "Invisible Grill Installation",
-    views: "98.2K",
-    src: "/videos/gallery/reel-1-min.mp4",
-    poster: "/images/gallery/reel-1-poster.webp",
-  },
-  {
-    title: "Balcony Transformation",
-    views: "431K",
-    src: "/videos/gallery/reel-2-min.mp4",
-    poster: "/images/gallery/reel-2-poster.webp",
-  },
-  {
-    title: "Honeycomb Net in Action",
-    views: "12.4K",
-    src: "/videos/gallery/reel-3-min.mp4",
-    poster: "/images/gallery/reel-3-poster.webp",
-  },
-];
 
 function VideoCard({
   video,
@@ -37,7 +17,7 @@ function VideoCard({
   const [playing, setPlaying] = useState(false);
 
   const handleEnter = () => {
-    videoRef.current?.play();
+    videoRef.current?.play().catch(() => {});
     setPlaying(true);
   };
 
@@ -91,7 +71,7 @@ function VideoCard({
           {video.title}
         </p>
         <p className="mt-1 text-xs text-accent-gold">
-          {video.views} views
+          {video.tag}
         </p>
       </div>
     </motion.div>

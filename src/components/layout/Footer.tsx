@@ -87,7 +87,7 @@ export default function Footer() {
               +91 87556 20718
             </a>
             <p className="max-w-[220px] text-xs text-text-muted">
-              Shop No. 03, Orchid Tulip, Jangid Enclave, Kanakia Road, Mira
+              Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia Road, Mira
               Road East, Thane, Mumbai — 401107
             </p>
           </div>

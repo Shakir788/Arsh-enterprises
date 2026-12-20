@@ -1,38 +1,58 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 
 const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
 
-const MATERIALS = [
+const FEATURES = [
   {
-    label: "SS 316 Wire",
-    spec: "2.5mm, Nylon Coated",
+    title: "Marine-Grade SS 316",
     detail:
-      "Marine-grade stainless steel — resists Mumbai's coastal humidity where standard SS 304 corrodes within years.",
-    image: "/images/materials/ss316-wire.jpeg",
+      "Stainless steel that resists Mumbai's coastal humidity, where standard SS 304 corrodes within years.",
+    icon: ["M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z", "M9 12l2 2 4-4"],
   },
   {
-    label: "SS Bolts",
-    spec: "Stainless Steel",
+    title: "Precision Tensioning",
     detail:
-      "No rust bleed onto walls or window frames, even after years of monsoon exposure.",
-    image: "/images/materials/ss-bolt.jpeg",
+      "Aluminium ferrules keep every wire perfectly taut for years, so your grill stays secure and straight.",
+    icon: [
+      "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1",
+      "M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
+    ],
   },
   {
-    label: "Aluminium Ferrule",
-    spec: "Precision Tensioning",
+    title: "Made to Measure",
     detail:
-      "Lightweight yet corrosion-resistant — keeps every wire perfectly taut for years.",
-    image: "/images/materials/aluminium-ferrule.jpeg",
+      "Every grill, net and partition is matched to your exact window, door or opening.",
+    icon: [
+      "M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z",
+      "m14.5 12.5 2-2",
+      "m11.5 9.5 2-2",
+      "m8.5 6.5 2-2",
+      "m17.5 15.5 2-2",
+    ],
   },
   {
-    label: "SS Fasteners",
-    spec: "Stainless Steel",
+    title: "Free Measurement",
+    detail: "Free on-site measurement across Mumbai & Thane.",
+    icon: ["M3 11l9-8 9 8", "M5 10v10h14V10", "M10 20v-6h4v6"],
+  },
+  {
+    title: "Safe for Your Family",
     detail:
-      "Long-term structural integrity for every joint and fitting.",
-    image: "/images/materials/ss-fastener.jpeg",
+      "Nearly invisible grills keep children, pets and elderly family members safe without blocking your view.",
+    icon: [
+      "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+    ],
+  },
+  {
+    title: "6+ Years, 1000+ Clients",
+    detail:
+      "Trusted by 1000+ homes and businesses across Mumbai & Thane.",
+    icon: [
+      "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+      "M8.2 13.9 7 22l5-3 5 3-1.2-8.1",
+    ],
   },
 ];
 
@@ -45,7 +65,7 @@ export default function WhyChooseUs() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: EASE_LUXURY }}
-          className="mx-auto mb-20 max-w-2xl text-center"
+          className="mx-auto mb-16 max-w-2xl text-center"
         >
           <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
             WHY CHOOSE US
@@ -63,37 +83,48 @@ export default function WhyChooseUs() {
           </p>
         </motion.div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {MATERIALS.map((material, i) => (
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature, i) => (
             <motion.div
-              key={material.label}
+              key={feature.title}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: i * 0.1, ease: EASE_LUXURY }}
-              className="glass-panel overflow-hidden"
+              transition={{
+                duration: 0.7,
+                delay: (i % 3) * 0.1,
+                ease: EASE_LUXURY,
+              }}
+              className="glass-panel relative p-7"
             >
-              {/* Macro material shot */}
-              <div className="relative aspect-square w-full overflow-hidden">
-                <Image
-                  src={material.image}
-                  alt={material.label}
-                  fill
-                  className="object-cover"
-                />
+              <span className="absolute right-6 top-6 text-xs font-medium tracking-[0.2em] text-text-muted">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent-gold/30 bg-accent-gold/10 text-accent-gold">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {feature.icon.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                </svg>
               </div>
 
-              <div className="p-6">
-                <h3 className="font-display text-lg font-medium text-text-primary">
-                  {material.label}
-                </h3>
-                <p className="mt-1 text-xs font-medium tracking-wide text-accent-gold">
-                  {material.spec}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-                  {material.detail}
-                </p>
-              </div>
+              <h3 className="mt-6 font-display text-lg font-medium text-text-primary">
+                {feature.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                {feature.detail}
+              </p>
             </motion.div>
           ))}
         </div>

@@ -72,7 +72,7 @@ export default function FeaturedProjects() {
                 <Image
                   src={project.image}
                   alt={project.title}
-                  fill
+                  fill sizes="100vw"
                   className="object-cover transition-transform duration-700 ease-luxury hover:scale-105"
                 />
               </div>

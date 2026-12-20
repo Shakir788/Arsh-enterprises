@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import Link from "next/link";
 import Image from "next/image";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
 
 const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
 
@@ -20,33 +21,50 @@ const MILESTONES = [
   { target: 1000, suffix: "+", label: "Homes & Businesses Protected" },
 ];
 
-const MATERIALS = [
+const RANGE = [
   {
-    image: "/images/materials/ss316-wire.jpeg",
-    label: "SS 316 Wire",
-    spec: "2.5mm, Nylon Coated",
-    detail:
-      "Marine-grade stainless steel — resists Mumbai's coastal humidity where SS 304 corrodes within years.",
+    title: "Invisible Grills",
+    tagline: "Safety without blocking the view",
+    href: "/services/invisible-grills",
+    image: "/images/services/invisible-grills.webp",
   },
   {
-    image: "/images/materials/ss-bolt.jpeg",
-    label: "SS Bolts",
-    spec: "Stainless Steel",
-    detail: "No rust bleed onto walls or window frames, even after years of monsoon exposure.",
+    title: "Mosquito Nets",
+    tagline: "Standard, pleated, sliding and honeycomb",
+    href: "/services/mosquito-nets",
+    image: "/images/services/mosquito-nets.webp",
   },
   {
-    image: "/images/materials/aluminium-ferrule.jpeg",
-    label: "Aluminium Ferrule",
-    spec: "Precision Tensioning",
-    detail: "Lightweight yet corrosion-resistant — keeps every wire perfectly taut for years.",
-  },
-  {
-    image: "/images/materials/ss-fastener.jpeg",
-    label: "SS Fasteners",
-    spec: "Stainless Steel",
-    detail: "Long-term structural integrity for every joint and fitting.",
+    title: "PVC Folding Doors",
+    tagline: "Smart partitions for flexible spaces",
+    href: "/services/pvc-doors",
+    image: "/images/services/pvc-doors.webp",
   },
 ];
+
+const STEPS = [
+  {
+    title: "Free On-Site Measurement",
+    detail:
+      "We come to you and measure your exact windows, doors and openings, at no cost.",
+  },
+  {
+    title: "Honest Advice",
+    detail:
+      "We tell you which solution actually fits your home and your space.",
+  },
+  {
+    title: "Installed by Our Own Team",
+    detail:
+      "No subcontractors and no diluted quality control. Every installation is our own work.",
+  },
+];
+
+const MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Orchid+Tulip+Building+Jangid+Enclave+Kanakia+Road+Mira+Road+East+Thane+401107";
+
+const WHATSAPP_URL =
+  "https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home.";
 
 export default function AboutContent() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -69,6 +87,7 @@ export default function AboutContent() {
             src="/images/about-installer.webp"
             alt="Arsh Enterprises installation work"
             fill
+            sizes="100vw"
             priority
             className="object-cover"
           />
@@ -111,10 +130,20 @@ export default function AboutContent() {
               </motion.span>
             </span>
           </h1>
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={0.7}
+            variants={fadeUp}
+            className="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary"
+          >
+            From high-rise apartments in Mira Road to offices and hotels, we
+            protect homes without ruining the view.
+          </motion.p>
         </div>
       </section>
 
-      {/* Milestone stat strip — count-up animated */}
+      {/* Milestone stat strip, count-up animated */}
       <section className="border-y border-border bg-surface px-6 py-10">
         <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
           {MILESTONES.map((m, i) => (
@@ -143,16 +172,28 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* Story — asymmetric editorial layout with mouse-tilt quote card */}
+      {/* Story, asymmetric editorial layout with mouse-tilt quote card */}
       <section className="px-6 py-24 md:py-32">
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-12 md:gap-16">
           <div className="md:col-span-7 md:col-start-1">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8, ease: EASE_LUXURY }}
+              className="mb-8 flex items-center gap-4"
+            >
+              <span className="h-px w-12 bg-accent-gold/60" />
+              <span className="text-sm font-medium tracking-[0.25em] text-accent-gold">
+                WHO WE ARE
+              </span>
+            </motion.div>
             <motion.p
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8, ease: EASE_LUXURY }}
-              className="text-xl font-medium leading-relaxed text-text-primary"
+              className="font-display text-2xl leading-snug text-text-primary md:text-3xl"
             >
               Arsh Enterprises started with a simple promise: protect homes
               without ruining the view.
@@ -185,12 +226,10 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* Material proof strip — staggered flip cards on rich layered background */}
+      {/* What we install, image cards linking to service pages */}
       <section className="relative overflow-hidden bg-surface-alt px-6 py-24 md:py-32">
-        {/* Layered radial glows for depth — replaces flat background */}
         <div className="pointer-events-none absolute -left-20 -top-20 h-96 w-96 rounded-full bg-accent-gold/[0.06] blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-accent-gold/[0.05] blur-3xl" />
-        <div className="pointer-events-none absolute inset-0 [background:linear-gradient(135deg,transparent_0%,rgba(200,154,74,0.03)_50%,transparent_100%)]" />
         <div className="film-grain pointer-events-none absolute inset-0 opacity-[0.03]" />
 
         <div className="relative mx-auto max-w-6xl">
@@ -199,22 +238,164 @@ export default function AboutContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8, ease: EASE_LUXURY }}
-            className="mb-12 max-w-2xl"
+            className="mb-14 max-w-2xl"
           >
             <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
-              THE DIFFERENCE IS UNDERNEATH
+              WHAT WE INSTALL
             </p>
             <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
-              Engineering, Not{" "}
-              <span className="italic text-accent-gold">Marketing</span>
+              Protection That Fits Your{" "}
+              <span className="italic text-accent-gold">Space</span>
             </h2>
           </motion.div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {MATERIALS.map((m, i) => (
-              <FlipMaterialCard key={m.label} {...m} delay={i * 0.1} />
+          <div className="grid gap-6 md:grid-cols-3">
+            {RANGE.map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, delay: i * 0.1, ease: EASE_LUXURY }}
+              >
+                <Link
+                  href={item.href}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-accent-gold/15 transition-colors duration-300 hover:border-accent-gold/40"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-luxury group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <h3 className="font-display text-xl text-text-primary">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-text-secondary">
+                      {item.tagline}
+                    </p>
+                    <p className="mt-4 text-xs font-medium tracking-[0.2em] text-accent-gold transition-transform duration-300 group-hover:translate-x-1">
+                      EXPLORE &rarr;
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* How we work */}
+      <section className="px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+            className="mb-16 max-w-2xl"
+          >
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              HOW WE WORK
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Simple, Honest,{" "}
+              <span className="italic text-accent-gold">Done Right</span>
+            </h2>
+          </motion.div>
+
+          <div className="relative grid gap-12 md:grid-cols-3 md:gap-8">
+            <div className="pointer-events-none absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-accent-gold/30 to-transparent md:block" />
+            {STEPS.map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, delay: i * 0.12, ease: EASE_LUXURY }}
+                className="relative"
+              >
+                <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-accent-gold/40 bg-background font-display text-lg text-accent-gold">
+                  {i + 1}
+                </div>
+                <h3 className="mt-6 font-display text-xl text-text-primary">
+                  {step.title}
+                </h3>
+                <p className="mt-3 max-w-xs text-base leading-relaxed text-text-secondary">
+                  {step.detail}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Visit us */}
+      <section className="relative overflow-hidden bg-surface-alt px-6 py-24 md:py-32">
+        <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-accent-gold/[0.05] blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          >
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              VISIT US
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Based in Mira Road East.{" "}
+              <span className="italic text-accent-gold">
+                Serving Mumbai &amp; Thane.
+              </span>
+            </h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-text-secondary">
+              We work directly across Mumbai &amp; Thane. Drop by our shop or
+              message us on WhatsApp for a free measurement.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, delay: 0.1, ease: EASE_LUXURY }}
+            className="glass-panel p-8 md:p-10"
+          >
+            <p className="text-xs font-medium tracking-[0.2em] text-accent-gold">
+              ADDRESS
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-text-primary">
+              Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia
+              Road, Mira Road East, Thane, Mumbai &mdash; 401107
+            </p>
+
+            <div className="my-6 h-px bg-accent-gold/15" />
+
+            <p className="text-xs font-medium tracking-[0.2em] text-accent-gold">
+              WHATSAPP
+            </p>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block text-base text-text-primary transition-colors duration-300 hover:text-accent-gold"
+            >
+              +91 87556 20718
+            </a>
+
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 block rounded-sm border border-accent-gold/40 px-6 py-3 text-center text-sm font-semibold text-accent-gold transition-colors duration-300 hover:bg-accent-gold/10"
+            >
+              Open in Google Maps
+            </a>
+          </motion.div>
         </div>
       </section>
 
@@ -224,19 +405,33 @@ export default function AboutContent() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 0.8, ease: EASE_LUXURY }}
-        className="px-6 py-24 text-center md:py-32"
+        className="relative overflow-hidden px-6 py-24 text-center md:py-32"
       >
-        <p className="mx-auto max-w-xl text-lg text-text-secondary">
-          Ready to protect your home without compromising the view?
-        </p>
-        <a
-          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8 inline-block gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
-        >
-          Get Free Measurement
-        </a>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-gold/[0.07] blur-3xl" />
+        <div className="relative">
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Ready to Protect Your Home{" "}
+            <span className="italic text-accent-gold">
+              Without Compromising the View?
+            </span>
+          </h2>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
+            >
+              Get Free Measurement
+            </a>
+            <Link
+              href="/gallery"
+              className="rounded-sm border border-accent-gold/40 px-10 py-4 text-sm font-semibold text-accent-gold transition-colors duration-300 hover:bg-accent-gold/10"
+            >
+              See Our Work
+            </Link>
+          </div>
+        </div>
       </motion.section>
     </>
   );
@@ -333,75 +528,6 @@ function TiltQuoteCard() {
           fabricators use SS 304 or galvanized steel to cut costs. We
           don&apos;t.
         </p>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function FlipMaterialCard({
-  image,
-  label,
-  spec,
-  detail,
-  delay,
-}: {
-  image: string;
-  label: string;
-  spec: string;
-  detail: string;
-  delay: number;
-}) {
-  const [flipped, setFlipped] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, delay, ease: EASE_LUXURY }}
-      className="aspect-[4/5] w-full"
-      style={{ perspective: 1200 }}
-      onMouseEnter={() => setFlipped(true)}
-      onMouseLeave={() => setFlipped(false)}
-    >
-      <motion.div
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.6, ease: EASE_LUXURY }}
-        style={{ transformStyle: "preserve-3d" }}
-        className="relative h-full w-full"
-      >
-        {/* Front face */}
-        <div
-          style={{ backfaceVisibility: "hidden" }}
-          className="glass-panel absolute inset-0 overflow-hidden"
-        >
-          <div className="relative h-2/3 w-full">
-            <Image src={image} alt={label} fill className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
-          </div>
-          <div className="p-5">
-            <h3 className="font-display text-base text-text-primary">
-              {label}
-            </h3>
-            <p className="mt-1 text-xs font-medium tracking-wide text-accent-gold">
-              {spec}
-            </p>
-          </div>
-        </div>
-
-        {/* Back face */}
-        <div
-          style={{
-            backfaceVisibility: "hidden",
-            transform: "rotateY(180deg)",
-          }}
-          className="glass-panel absolute inset-0 flex flex-col justify-center gap-3 border-accent-gold/30 bg-surface p-6"
-        >
-          <h3 className="font-display text-lg text-accent-gold">{label}</h3>
-          <p className="text-sm leading-relaxed text-text-secondary">
-            {detail}
-          </p>
-        </div>
       </motion.div>
     </motion.div>
   );

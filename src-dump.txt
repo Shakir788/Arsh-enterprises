@@ -1,0 +1,3889 @@
+﻿
+===== FILE: .\package.json =====
+
+{
+  "name": "arsh-enterprises",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^12.42.2",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.182.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
+
+
+===== FILE: .\next.config.ts =====
+
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+
+
+===== FILE: .\postcss.config.mjs =====
+
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+
+export default config;
+
+
+===== FILE: .\tsconfig.json =====
+
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+
+===== FILE: src\app\about\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import AboutContent from "@/components/about/AboutContent";
+
+export const metadata = {
+  title: "Our Story | Arsh Enterprises",
+  description:
+    "6 years protecting Mumbai & Thane homes with marine-grade SS 316 invisible grills, mosquito nets & PVC folding doors.",
+};
+
+export default function AboutPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+      <AboutContent />
+    </main>
+  );
+}
+
+===== FILE: src\app\api\contact\route.ts =====
+
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { name, phone, product, message } = body;
+
+    // Basic validation
+    if (!name || !phone || !product) {
+      return NextResponse.json(
+        { error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+
+    // Forward to Web3Forms (free email delivery service)
+    const web3formsRes = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        access_key: process.env.WEB3FORMS_ACCESS_KEY,
+        subject: `New Inquiry â€” ${product} (Arsh Enterprises)`,
+        from_name: "Arsh Enterprises Website",
+        name,
+        phone,
+        product,
+        message: message || "(no additional message)",
+      }),
+    });
+
+    const result = await web3formsRes.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "Email delivery failed");
+    }
+
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
+    console.error("Contact form error:", error);
+    return NextResponse.json(
+      { error: "Failed to send message" },
+      { status: 500 }
+    );
+  }
+}
+
+===== FILE: src\app\contact\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import ContactForm from "@/components/contact/ContactForm";
+
+export const metadata = {
+  title: "Contact Us | Arsh Enterprises",
+  description:
+    "Get a free measurement for invisible grills, mosquito nets & PVC folding doors. Mira Road East, Mumbai & Thane.",
+};
+
+export default function ContactPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      <section className="px-6 pb-16 pt-40 md:pb-24 md:pt-48">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            GET IN TOUCH
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-5xl">
+            Let&apos;s Protect{" "}
+            <span className="italic text-accent-gold">Your Home</span>
+          </h1>
+          <p className="mt-6 text-lg text-text-secondary">
+            Free on-site measurement across Mumbai &amp; Thane. Reach out
+            and we&apos;ll get back to you within a day.
+          </p>
+        </div>
+      </section>
+
+      <section className="px-6 pb-24 md:pb-40">
+        <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2 md:gap-16">
+          {/* Left: contact details + map */}
+          <div className="space-y-8">
+            <div className="glass-panel px-8 py-8">
+              <h2 className="font-display text-lg text-text-primary">
+                WhatsApp
+              </h2>
+              <a
+                href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block text-2xl font-medium text-accent-gold transition-opacity hover:opacity-80"
+              >
+                +91 87556 20718
+              </a>
+              <p className="mt-2 text-sm text-text-secondary">
+                Fastest way to reach us â€” usually reply within a few hours.
+              </p>
+            </div>
+
+            <div className="glass-panel px-8 py-8">
+              <h2 className="font-display text-lg text-text-primary">
+                Visit Us
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia Road,
+                <br />
+                Mira Road East, Thane, Mumbai, Maharashtra â€” 401107
+              </p>
+            </div>
+
+            <div className="glass-panel overflow-hidden">
+              <iframe
+                title="Arsh Enterprises Location"
+                src="https://www.google.com/maps?q=Orchid+Tulip+Building+Jangid+Enclave+Kanakia+Road+Mira+Road+East+Thane+Mumbai+401107&output=embed"
+                width="100%"
+                height="280"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+
+          {/* Right: form */}
+          <ContactForm />
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}
+
+===== FILE: src\app\gallery\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import GalleryContent from "@/components/gallery/GalleryContent";
+
+export const metadata = {
+  title: "Gallery | Arsh Enterprises",
+  description:
+    "Browse our installations across Mumbai & Thane â€” Invisible Grills, Mosquito Nets & PVC Folding Doors.",
+};
+
+export default function GalleryPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      <section className="px-6 pb-16 pt-40 md:pb-24 md:pt-48">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            OUR WORK
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-5xl">
+            Real Homes,{" "}
+            <span className="italic text-accent-gold">Real Protection</span>
+          </h1>
+        </div>
+      </section>
+
+      <section className="px-6 pb-24 md:pb-40">
+        <div className="mx-auto max-w-6xl">
+          <GalleryContent />
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}
+
+===== FILE: src\app\services\invisible-grills\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Image from "next/image";
+
+export const metadata = {
+  title: "Invisible Grills | Arsh Enterprises",
+  description:
+    "Marine-grade SS 316 invisible grills â€” safety without blocking your view. Free measurement across Mumbai & Thane.",
+};
+
+const FAQS = [
+  {
+    q: "What makes SS 316 different from regular steel grills?",
+    a: "SS 316 is marine-grade stainless steel, engineered to resist corrosion in humid, coastal environments like Mumbai. Most local fabricators use SS 304 or galvanized steel, which corrodes within a few years. SS 316 is built to last significantly longer.",
+  },
+  {
+    q: "How long does installation take?",
+    a: "[NEEDS ARSH INPUT] â€” typical installation timeline to be confirmed.",
+  },
+  {
+    q: "Do you provide free site measurement?",
+    a: "Yes â€” free measurement is available across Mumbai & Thane. Message us on WhatsApp to schedule a visit.",
+  },
+  {
+    q: "Is there a warranty?",
+    a: "[NEEDS ARSH INPUT] â€” warranty terms to be confirmed.",
+  },
+];
+
+export default function InvisibleGrillsPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      {/* Mini hero */}
+      <section className="relative flex h-[70vh] min-h-[500px] items-end overflow-hidden">
+        <Image
+          src="/images/services/invisible-grills.webp"
+          alt="Invisible Grills installation"
+          fill sizes="100vw"
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/20" />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            INVISIBLE GRILLS
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-6xl">
+            Safety That Disappears{" "}
+            <span className="italic text-accent-gold">Into the View</span>
+          </h1>
+        </div>
+      </section>
+
+      {/* Product detail */}
+      <section className="px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-3xl space-y-6 text-lg leading-relaxed text-text-secondary">
+          <p>
+            Invisible grills protect your balcony, window, or terrace
+            without the bulky look of traditional iron grills. Made from
+            marine-grade SS 316 stainless steel wire (2.5mm, nylon coated),
+            they&apos;re nearly invisible from a distance â€” preserving your
+            view while keeping your home safe for children, pets, and
+            elderly family members.
+          </p>
+          <p>
+            Every installation uses SS 316 wire and aluminium ferrules for
+            precision tensioning â€” meaning your grill stays taut and secure
+            for years, without rust bleeding onto your walls or window
+            frames.
+          </p>
+        </div>
+
+        {/* Material spec callout */}
+        <div className="mx-auto mt-12 max-w-3xl">
+          <div className="glass-panel px-8 py-8">
+            <h2 className="font-display text-xl text-text-primary">
+              Built From Marine-Grade SS 316
+            </h2>
+            <p className="mt-3 text-text-secondary">
+              2.5mm wire, 0.5mm nylon coated â€” engineered to resist
+              Mumbai&apos;s coastal humidity for years, not months.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="bg-surface px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-display text-2xl font-medium text-text-primary md:text-3xl">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-8 space-y-4">
+            {FAQS.map((faq) => (
+              <div key={faq.q} className="glass-panel px-6 py-5">
+                <p className="font-medium text-text-primary">{faq.q}</p>
+                <p className="mt-2 text-sm text-text-secondary">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-6 py-20 text-center">
+        <a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20Invisible%20Grills."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
+        >
+          Get Free Measurement
+        </a>
+      </section>
+    </main>
+  );
+}
+
+===== FILE: src\app\services\mosquito-nets\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Image from "next/image";
+
+export const metadata = {
+  title: "Mosquito Nets | Arsh Enterprises",
+  description:
+    "Standard, Pleated, Sliding Window & Honeycomb mosquito nets â€” matched to your exact window or door. Free measurement across Mumbai & Thane.",
+};
+
+const VARIANTS = [
+  {
+    name: "Standard",
+    description:
+      "Fixed mosquito nets, custom fit to your window frame. The simplest, most affordable option.",
+    image: "/images/services/mosquito-nets.webp",
+  },
+  {
+    name: "Pleated",
+    description:
+      "Retractable, accordion-fold design â€” opens and closes smoothly, ideal for frequently used doors.",
+    image: "/images/services/pleated-nets.webp",
+  },
+  {
+    name: "Sliding Window",
+    description:
+      "Built specifically for sliding window and door tracks â€” moves with your window, not against it.",
+    image: "/images/services/sliding-nets.webp",
+  },
+  {
+    name: "Honeycomb",
+    description:
+      "Premium retractable mesh with a honeycomb fold pattern â€” our most refined option for modern homes.",
+    image: "/images/services/honeycomb-nets.webp",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Which mosquito net type is right for my window?",
+    a: "It depends on your window/door type â€” sliding tracks need sliding nets, frequently opened doors suit pleated or honeycomb, and standard fixed windows work well with standard nets. We assess this during free measurement.",
+  },
+  {
+    q: "Do you provide free site measurement?",
+    a: "Yes â€” free measurement is available across Mumbai & Thane. Message us on WhatsApp to schedule a visit.",
+  },
+  {
+    q: "What areas do you service?",
+    a: "We currently service Mumbai & Thane region.",
+  },
+];
+
+export default function MosquitoNetsPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      {/* Mini hero */}
+      <section className="relative flex h-[70vh] min-h-[500px] items-end overflow-hidden">
+        <Image
+          src="/images/services/mosquito-nets.webp"
+          alt="Mosquito Nets installation"
+          fill sizes="100vw"
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/20" />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            MOSQUITO NET RANGE
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-6xl">
+            Fresh Air,{" "}
+            <span className="italic text-accent-gold">Zero Compromise</span>
+          </h1>
+        </div>
+      </section>
+
+      <section className="px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-3xl text-lg leading-relaxed text-text-secondary">
+          <p>
+            Not every window needs the same solution. We offer four
+            distinct mosquito net variants, each matched to your specific
+            window or door configuration â€” because a one-size-fits-all net
+            never fits quite right.
+          </p>
+        </div>
+      </section>
+
+      {/* Variant comparison grid */}
+      <section className="px-6 pb-24 md:pb-40">
+        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {VARIANTS.map((variant) => (
+            <div key={variant.name} className="glass-panel overflow-hidden">
+              <div className="relative aspect-[4/5] w-full">
+                <Image
+                  src={variant.image}
+                  alt={variant.name}
+                  fill sizes="100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="p-5">
+                <h3 className="font-display text-lg text-text-primary">
+                  {variant.name}
+                </h3>
+                <p className="mt-2 text-sm text-text-secondary">
+                  {variant.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="bg-surface px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-display text-2xl font-medium text-text-primary md:text-3xl">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-8 space-y-4">
+            {FAQS.map((faq) => (
+              <div key={faq.q} className="glass-panel px-6 py-5">
+                <p className="font-medium text-text-primary">{faq.q}</p>
+                <p className="mt-2 text-sm text-text-secondary">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-6 py-20 text-center">
+        <a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20Mosquito%20Nets."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
+        >
+          Get Free Measurement
+        </a>
+      </section>
+    </main>
+  );
+}
+
+===== FILE: src\app\services\pvc-doors\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Image from "next/image";
+
+export const metadata = {
+  title: "PVC Folding Doors | Arsh Enterprises",
+  description:
+    "Smart PVC folding partition doors for flexible residential and commercial spaces. Free measurement across Mumbai & Thane.",
+};
+
+const FAQS = [
+  {
+    q: "Where are PVC folding doors typically used?",
+    a: "PVC folding partition doors work well for both residential space-saving (balconies, room dividers) and commercial use (offices, hotels, restaurants needing flexible partitions).",
+  },
+  {
+    q: "How long does installation take?",
+    a: "[NEEDS ARSH INPUT] â€” typical installation timeline to be confirmed.",
+  },
+  {
+    q: "Do you provide free site measurement?",
+    a: "Yes â€” free measurement is available across Mumbai & Thane. Message us on WhatsApp to schedule a visit.",
+  },
+];
+
+export default function PvcDoorsPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      {/* Mini hero */}
+      <section className="relative flex h-[70vh] min-h-[500px] items-end overflow-hidden">
+        <Image
+          src="/images/services/pvc-doors.webp"
+          alt="PVC Folding Doors installation"
+          fill sizes="100vw"
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/20" />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            PVC FOLDING DOORS
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-6xl">
+            Smart Partitions for{" "}
+            <span className="italic text-accent-gold">Flexible Spaces</span>
+          </h1>
+        </div>
+      </section>
+
+      {/* Product detail */}
+      <section className="px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-3xl space-y-6 text-lg leading-relaxed text-text-secondary">
+          <p>
+            PVC folding partition doors give you the flexibility to open up
+            or divide a space in seconds â€” perfect for balconies, room
+            dividers, and commercial spaces like offices, hotels, and
+            restaurants that need adaptable layouts.
+          </p>
+          <p>
+            Suited for both residential and commercial use, our folding
+            doors are built for smooth, reliable operation â€” a smart space
+            solution for modern homes and businesses alike.
+          </p>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="bg-surface px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-display text-2xl font-medium text-text-primary md:text-3xl">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-8 space-y-4">
+            {FAQS.map((faq) => (
+              <div key={faq.q} className="glass-panel px-6 py-5">
+                <p className="font-medium text-text-primary">{faq.q}</p>
+                <p className="mt-2 text-sm text-text-secondary">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-6 py-20 text-center">
+        <a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20quote%20for%20PVC%20Folding%20Doors."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
+        >
+          Get Free Measurement
+        </a>
+      </section>
+    </main>
+  );
+}
+
+===== FILE: src\app\services\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Image from "next/image";
+import Link from "next/link";
+
+export const metadata = {
+  title: "Our Services | Arsh Enterprises",
+  description:
+    "Invisible Grills, Mosquito Nets (Standard, Pleated, Sliding, Honeycomb) & PVC Folding Doors â€” marine-grade SS 316 installations across Mumbai & Thane.",
+};
+
+const SERVICES = [
+  {
+    title: "Invisible Grills",
+    tagline: "Safety that disappears into the view",
+    image: "/images/services/invisible-grills.webp",
+    href: "/services/invisible-grills",
+  },
+  {
+    title: "Mosquito Nets",
+    tagline: "Standard, Pleated, Sliding & Honeycomb â€” all in one range",
+    image: "/images/services/mosquito-nets.webp",
+    href: "/services/mosquito-nets",
+  },
+  {
+    title: "PVC Folding Doors",
+    tagline: "Smart partitions for flexible spaces",
+    image: "/images/services/pvc-doors.webp",
+    href: "/services/pvc-doors",
+  },
+];
+
+export default function ServicesPage() {
+  return (
+    <main className="bg-background">
+      <Navbar />
+
+      <section className="px-6 pb-16 pt-40 md:pb-24 md:pt-48">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            OUR RANGE
+          </p>
+          <h1 className="font-display text-4xl font-medium leading-tight text-text-primary md:text-5xl">
+            Marine-Grade Protection,{" "}
+            <span className="italic text-accent-gold">Every Space</span>
+          </h1>
+          <p className="mt-6 text-lg text-text-secondary">
+            Every installation uses SS 316 marine-grade stainless steel â€”
+            built for Mumbai&apos;s weather, not just the showroom.
+          </p>
+        </div>
+      </section>
+
+      <section className="px-6 pb-24 md:pb-40">
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+          {SERVICES.map((service) => (
+            <Link
+              key={service.title}
+              href={service.href}
+              className="group glass-panel relative block aspect-[4/5] overflow-hidden"
+            >
+              <Image
+                src={service.image}
+                alt={service.title}
+                fill sizes="100vw"
+                className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-background/10" />
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <h2 className="font-display text-xl font-medium text-text-primary">
+                  {service.title}
+                </h2>
+                <span className="mt-1 block h-px w-0 bg-accent-gold transition-all duration-500 ease-luxury group-hover:w-12" />
+                <p className="mt-3 text-sm text-text-secondary">
+                  {service.tagline}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+===== FILE: src\app\globals.css =====
+
+@import "tailwindcss";
+
+@theme {
+  /* Colors â€” from Chapter 2 Design System */
+  --color-background: #0b1114;
+  --color-surface: #11191d;
+  --color-surface-alt: #161f24;
+  --color-accent-gold: #c89a4a;
+  --color-accent-gold-bright: #e0b968;
+  --color-text-primary: #f8f7f4;
+  --color-text-secondary: #b7b7b7;
+  --color-text-muted: #7a7f82;
+  --color-success: #5b8c6e;
+  --color-error: #b85c5c;
+
+  /* Fonts */
+  --font-display: var(--font-display), serif;
+  --font-body: var(--font-body), sans-serif;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Glassmorphism panel â€” Chapter 2.4 */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(200, 154, 74, 0.15);
+  border-radius: var(--radius-md);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(200, 154, 74, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* Gold gradient â€” used on primary buttons */
+.gold-gradient {
+  background: linear-gradient(135deg, #c89a4a, #e0b968);
+}
+
+/* Smooth expo-out easing â€” Chapter 2.7 */
+.ease-luxury {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hero scroll indicator animation */
+@keyframes scroll-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+.animate-scroll-line {
+  animation: scroll-line 2s ease-in-out infinite;
+}
+
+/* Shimmer text â€” moving gold gradient for hero accent word */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #c89a4a 0%,
+    #f4dfa8 25%,
+    #c89a4a 50%,
+    #f4dfa8 75%,
+    #c89a4a 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+/* Premium stat card â€” subtle top accent + glow on hover */
+.stat-card {
+  position: relative;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(200, 154, 74, 0.6),
+    transparent
+  );
+}
+
+.stat-card:hover {
+  box-shadow: 0 0 40px rgba(200, 154, 74, 0.12);
+}
+
+/* Film grain â€” subtle noise texture for cinematic depth */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Floating CTA pulse ring */
+@keyframes cta-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-cta-pulse {
+  animation: cta-pulse 2.2s ease-out infinite;
+}
+
+===== FILE: src\app\layout.tsx =====
+
+import type { Metadata } from "next";
+import { Playfair_Display, Inter } from "next/font/google";
+import "./globals.css";
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  weight: ["400", "500", "600"],
+});
+
+export const metadata: Metadata = {
+  title: "Arsh Enterprises | Premium Home Protection Solutions",
+  description:
+    "Marine-grade SS 316 invisible grills, mosquito nets & PVC folding doors. Trusted by 1000+ clients across Mumbai & Thane.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body className={`${playfair.variable} ${inter.variable} antialiased`}>
+        {children}
+      </body>
+    </html>
+  );
+}
+
+===== FILE: src\app\loading.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+
+export default function Loading() {
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-background">
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: 80 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="h-px bg-accent-gold"
+      />
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.4 }}
+        className="font-display text-lg tracking-widest text-text-primary"
+      >
+        ARSH <span className="text-accent-gold">ENTERPRISES</span>
+      </motion.p>
+    </div>
+  );
+}
+
+===== FILE: src\app\page.tsx =====
+
+import Navbar from "@/components/layout/Navbar";
+import Hero from "@/components/home/Hero";
+import About from "@/components/home/About";
+import Services from "@/components/home/Services";
+import WhyChooseUs from "@/components/home/WhyChooseUs";
+import FeaturedProjects from "@/components/home/FeaturedProjects";
+import VideoGallery from "@/components/home/VideoGallery";
+import BeforeAfterSlider from "@/components/home/BeforeAfterSlider";
+import Testimonials from "@/components/home/Testimonials";
+import Footer from "@/components/layout/Footer";
+import FloatingCTA from "@/components/layout/FloatingCTA";
+import FAQ from "@/components/home/FAQ";
+
+export default function Home() {
+  return (
+    <main>
+      <Navbar />
+      <Hero />
+      <About />
+      <Services />
+      <WhyChooseUs />
+      <FeaturedProjects />
+      <VideoGallery />
+      <BeforeAfterSlider />
+      <Testimonials />
+      <FAQ />
+      <Footer />
+      <FloatingCTA />
+    </main>
+  );
+}
+
+===== FILE: src\components\about\AboutContent.tsx =====
+
+"use client";
+
+import { useRef, useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, delay, ease: EASE_LUXURY },
+  }),
+};
+
+const MILESTONES = [
+  { target: 6, suffix: "+", label: "Years in Mumbai & Thane" },
+  { target: 1000, suffix: "+", label: "Homes & Businesses Protected" },
+];
+
+const RANGE = [
+  {
+    title: "Invisible Grills",
+    tagline: "Safety without blocking the view",
+    href: "/services/invisible-grills",
+    image: "/images/services/invisible-grills.webp",
+  },
+  {
+    title: "Mosquito Nets",
+    tagline: "Standard, pleated, sliding and honeycomb",
+    href: "/services/mosquito-nets",
+    image: "/images/services/mosquito-nets.webp",
+  },
+  {
+    title: "PVC Folding Doors",
+    tagline: "Smart partitions for flexible spaces",
+    href: "/services/pvc-doors",
+    image: "/images/services/pvc-doors.webp",
+  },
+];
+
+const STEPS = [
+  {
+    title: "Free On-Site Measurement",
+    detail:
+      "We come to you and measure your exact windows, doors and openings, at no cost.",
+  },
+  {
+    title: "Honest Advice",
+    detail:
+      "We tell you which solution actually fits your home and your space.",
+  },
+  {
+    title: "Installed by Our Own Team",
+    detail:
+      "No subcontractors and no diluted quality control. Every installation is our own work.",
+  },
+];
+
+const MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Orchid+Tulip+Building+Jangid+Enclave+Kanakia+Road+Mira+Road+East+Thane+401107";
+
+const WHATSAPP_URL =
+  "https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home.";
+
+export default function AboutContent() {
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.3, 0.9]);
+
+  return (
+    <>
+      {/* Parallax hero image */}
+      <section
+        ref={heroRef}
+        className="relative flex h-[75vh] min-h-[520px] items-end overflow-hidden"
+      >
+        <motion.div style={{ y: imageY }} className="absolute inset-0 h-[130%] w-full">
+          <Image
+            src="/images/about-installer.webp"
+            alt="Arsh Enterprises installation work"
+            fill
+            sizes="100vw"
+            priority
+            className="object-cover"
+          />
+        </motion.div>
+        <motion.div
+          style={{ opacity: overlayOpacity }}
+          className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/10"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-transparent" />
+
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16">
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={0.1}
+            variants={fadeUp}
+            className="mb-4 text-sm font-medium tracking-[0.25em] text-accent-gold"
+          >
+            OUR STORY
+          </motion.p>
+          <h1 className="max-w-3xl font-display text-4xl font-medium leading-[1.05] text-text-primary md:text-6xl">
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={{ y: "100%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.9, delay: 0.25, ease: EASE_LUXURY }}
+                className="block"
+              >
+                Six Years of Protecting
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                initial={{ y: "100%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.9, delay: 0.4, ease: EASE_LUXURY }}
+                className="shimmer-text block italic"
+              >
+                What Matters Most
+              </motion.span>
+            </span>
+          </h1>
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={0.7}
+            variants={fadeUp}
+            className="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary"
+          >
+            From high-rise apartments in Mira Road to offices and hotels, we
+            protect homes without ruining the view.
+          </motion.p>
+        </div>
+      </section>
+
+      {/* Milestone stat strip, count-up animated */}
+      <section className="border-y border-border bg-surface px-6 py-10">
+        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
+          {MILESTONES.map((m, i) => (
+            <CountStat
+              key={m.label}
+              target={m.target}
+              suffix={m.suffix}
+              label={m.label}
+              delay={i * 0.15}
+            />
+          ))}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.7, delay: 0.3, ease: EASE_LUXURY }}
+            className="text-center sm:text-left"
+          >
+            <p className="font-display text-3xl font-semibold text-accent-gold">
+              SS 316
+            </p>
+            <p className="mt-1 text-sm text-text-secondary">
+              Marine-Grade Standard, Always
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Story, asymmetric editorial layout with mouse-tilt quote card */}
+      <section className="px-6 py-24 md:py-32">
+        <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-12 md:gap-16">
+          <div className="md:col-span-7 md:col-start-1">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8, ease: EASE_LUXURY }}
+              className="mb-8 flex items-center gap-4"
+            >
+              <span className="h-px w-12 bg-accent-gold/60" />
+              <span className="text-sm font-medium tracking-[0.25em] text-accent-gold">
+                WHO WE ARE
+              </span>
+            </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8, ease: EASE_LUXURY }}
+              className="font-display text-2xl leading-snug text-text-primary md:text-3xl"
+            >
+              Arsh Enterprises started with a simple promise: protect homes
+              without ruining the view.
+            </motion.p>
+            {[
+              "For 6 years, we've served residential and commercial clients across Mumbai & Thane â€” from high-rise apartments in Mira Road to offices and hotels that need smart, safe, beautiful solutions.",
+              "Today, we've installed across 1000+ homes and businesses, offering a full range that includes standard, pleated, sliding window, and honeycomb mosquito nets, invisible grills, and PVC folding partition doors â€” each matched to the customer's exact window, door, and space.",
+              "We're based in Mira Road East, and we service Mumbai & Thane directly â€” no subcontractors, no diluted quality control. Every installation is our own work, backed by free on-site measurement and honest advice about which solution actually fits your home.",
+            ].map((text, i) => (
+              <motion.p
+                key={i}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.1 * (i + 1),
+                  ease: EASE_LUXURY,
+                }}
+                className="mt-6 text-lg leading-relaxed text-text-secondary"
+              >
+                {text}
+              </motion.p>
+            ))}
+          </div>
+
+          <div className="md:col-span-4 md:col-start-9">
+            <TiltQuoteCard />
+          </div>
+        </div>
+      </section>
+
+      {/* What we install, image cards linking to service pages */}
+      <section className="relative overflow-hidden bg-surface-alt px-6 py-24 md:py-32">
+        <div className="pointer-events-none absolute -left-20 -top-20 h-96 w-96 rounded-full bg-accent-gold/[0.06] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-accent-gold/[0.05] blur-3xl" />
+        <div className="film-grain pointer-events-none absolute inset-0 opacity-[0.03]" />
+
+        <div className="relative mx-auto max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+            className="mb-14 max-w-2xl"
+          >
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              WHAT WE INSTALL
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Protection That Fits Your{" "}
+              <span className="italic text-accent-gold">Space</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {RANGE.map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, delay: i * 0.1, ease: EASE_LUXURY }}
+              >
+                <Link
+                  href={item.href}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-accent-gold/15 transition-colors duration-300 hover:border-accent-gold/40"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-luxury group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <h3 className="font-display text-xl text-text-primary">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-text-secondary">
+                      {item.tagline}
+                    </p>
+                    <p className="mt-4 text-xs font-medium tracking-[0.2em] text-accent-gold transition-transform duration-300 group-hover:translate-x-1">
+                      EXPLORE &rarr;
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How we work */}
+      <section className="px-6 py-24 md:py-32">
+        <div className="mx-auto max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+            className="mb-16 max-w-2xl"
+          >
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              HOW WE WORK
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Simple, Honest,{" "}
+              <span className="italic text-accent-gold">Done Right</span>
+            </h2>
+          </motion.div>
+
+          <div className="relative grid gap-12 md:grid-cols-3 md:gap-8">
+            <div className="pointer-events-none absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-accent-gold/30 to-transparent md:block" />
+            {STEPS.map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, delay: i * 0.12, ease: EASE_LUXURY }}
+                className="relative"
+              >
+                <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-accent-gold/40 bg-background font-display text-lg text-accent-gold">
+                  {i + 1}
+                </div>
+                <h3 className="mt-6 font-display text-xl text-text-primary">
+                  {step.title}
+                </h3>
+                <p className="mt-3 max-w-xs text-base leading-relaxed text-text-secondary">
+                  {step.detail}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Visit us */}
+      <section className="relative overflow-hidden bg-surface-alt px-6 py-24 md:py-32">
+        <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-accent-gold/[0.05] blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          >
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              VISIT US
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Based in Mira Road East.{" "}
+              <span className="italic text-accent-gold">
+                Serving Mumbai &amp; Thane.
+              </span>
+            </h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-text-secondary">
+              We work directly across Mumbai &amp; Thane. Drop by our shop or
+              message us on WhatsApp for a free measurement.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, delay: 0.1, ease: EASE_LUXURY }}
+            className="glass-panel p-8 md:p-10"
+          >
+            <p className="text-xs font-medium tracking-[0.2em] text-accent-gold">
+              ADDRESS
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-text-primary">
+              Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia
+              Road, Mira Road East, Thane, Mumbai &mdash; 401107
+            </p>
+
+            <div className="my-6 h-px bg-accent-gold/15" />
+
+            <p className="text-xs font-medium tracking-[0.2em] text-accent-gold">
+              WHATSAPP
+            </p>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block text-base text-text-primary transition-colors duration-300 hover:text-accent-gold"
+            >
+              +91 87556 20718
+            </a>
+
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 block rounded-sm border border-accent-gold/40 px-6 py-3 text-center text-sm font-semibold text-accent-gold transition-colors duration-300 hover:bg-accent-gold/10"
+            >
+              Open in Google Maps
+            </a>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: EASE_LUXURY }}
+        className="relative overflow-hidden px-6 py-24 text-center md:py-32"
+      >
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-gold/[0.07] blur-3xl" />
+        <div className="relative">
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Ready to Protect Your Home{" "}
+            <span className="italic text-accent-gold">
+              Without Compromising the View?
+            </span>
+          </h2>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gold-gradient rounded-sm px-10 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5"
+            >
+              Get Free Measurement
+            </a>
+            <Link
+              href="/gallery"
+              className="rounded-sm border border-accent-gold/40 px-10 py-4 text-sm font-semibold text-accent-gold transition-colors duration-300 hover:bg-accent-gold/10"
+            >
+              See Our Work
+            </Link>
+          </div>
+        </div>
+      </motion.section>
+    </>
+  );
+}
+
+function CountStat({
+  target,
+  suffix,
+  label,
+  delay,
+}: {
+  target: number;
+  suffix: string;
+  label: string;
+  delay: number;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const timeout = setTimeout(() => {
+      const duration = 1200;
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCount(Math.round(eased * target));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, delay * 1000);
+    return () => clearTimeout(timeout);
+  }, [inView, delay, target]);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay, ease: EASE_LUXURY }}
+      className="text-center sm:text-left"
+    >
+      <p className="font-display text-3xl font-semibold text-accent-gold">
+        {count}
+        {suffix}
+      </p>
+      <p className="mt-1 text-sm text-text-secondary">{label}</p>
+    </motion.div>
+  );
+}
+
+function TiltQuoteCard() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: py * -6, y: px * 6 });
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.8, ease: EASE_LUXURY }}
+      className="md:sticky md:top-32"
+      style={{ perspective: 800 }}
+    >
+      <motion.div
+        ref={ref}
+        onMouseMove={handleMove}
+        onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+        animate={{ rotateX: tilt.x, rotateY: tilt.y }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+        style={{ transformStyle: "preserve-3d" }}
+        className="glass-panel stat-card px-8 py-10"
+      >
+        <p className="font-display text-lg italic text-accent-gold">
+          &ldquo;What sets us apart isn&apos;t marketing â€” it&apos;s
+          materials.&rdquo;
+        </p>
+        <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+          Every invisible grill, mosquito net, and PVC folding door we
+          install uses marine-grade SS 316 stainless steel â€” the same grade
+          used in coastal and marine environments. Mumbai&apos;s humidity
+          destroys anything less within a few years. Most local
+          fabricators use SS 304 or galvanized steel to cut costs. We
+          don&apos;t.
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+===== FILE: src\components\animations\ParallaxWrapper.tsx =====
+
+
+===== FILE: src\components\animations\RevealText.tsx =====
+
+
+===== FILE: src\components\animations\ScrollProgress.tsx =====
+
+
+===== FILE: src\components\contact\ContactForm.tsx =====
+
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const PRODUCTS = [
+  "Invisible Grills",
+  "Mosquito Nets (Standard)",
+  "Pleated Mosquito Nets",
+  "Sliding Window Nets",
+  "Honeycomb Mosquito Nets",
+  "PVC Folding Doors",
+  "Not sure yet",
+];
+
+type Status = "idle" | "submitting" | "success" | "error";
+
+export default function ContactForm() {
+  const [status, setStatus] = useState<Status>("idle");
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    product: "",
+    message: "",
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("submitting");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setStatus("success");
+      setForm({ name: "", phone: "", product: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  if (status === "success") {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: EASE_LUXURY }}
+        className="glass-panel flex flex-col items-center justify-center gap-3 px-8 py-16 text-center"
+      >
+        <span className="font-display text-2xl text-accent-gold">
+          Thank You
+        </span>
+        <p className="max-w-xs text-sm text-text-secondary">
+          We&apos;ve received your inquiry and will reach out within a day.
+          For a faster response, message us on WhatsApp.
+        </p>
+        <button
+          onClick={() => setStatus("idle")}
+          className="mt-2 text-sm text-text-primary underline underline-offset-4 hover:text-accent-gold"
+        >
+          Send another message
+        </button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.form
+      onSubmit={handleSubmit}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.8, ease: EASE_LUXURY }}
+      className="glass-panel space-y-5 px-8 py-8"
+    >
+      <Field label="Full Name">
+        <input
+          required
+          type="text"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          className="w-full border-b border-border bg-transparent py-2 text-text-primary outline-none transition-colors focus:border-accent-gold"
+          placeholder="Your name"
+        />
+      </Field>
+
+      <Field label="Phone Number">
+        <input
+          required
+          type="tel"
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          className="w-full border-b border-border bg-transparent py-2 text-text-primary outline-none transition-colors focus:border-accent-gold"
+          placeholder="+91"
+        />
+      </Field>
+
+      <Field label="Product Interest">
+        <select
+          required
+          value={form.product}
+          onChange={(e) => setForm({ ...form, product: e.target.value })}
+          className="w-full border-b border-border bg-transparent py-2 text-text-primary outline-none transition-colors focus:border-accent-gold"
+        >
+          <option value="" disabled className="bg-surface">
+            Select a product
+          </option>
+          {PRODUCTS.map((p) => (
+            <option key={p} value={p} className="bg-surface">
+              {p}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field label="Message (optional)">
+        <textarea
+          rows={4}
+          value={form.message}
+          onChange={(e) => setForm({ ...form, message: e.target.value })}
+          className="w-full resize-none border-b border-border bg-transparent py-2 text-text-primary outline-none transition-colors focus:border-accent-gold"
+          placeholder="Tell us about your space..."
+        />
+      </Field>
+
+      <button
+        type="submit"
+        disabled={status === "submitting"}
+        className="w-full gold-gradient rounded-sm px-8 py-4 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5 disabled:opacity-60"
+      >
+        {status === "submitting" ? "Sending..." : "Send Inquiry"}
+      </button>
+
+      {status === "error" && (
+        <p className="text-center text-sm text-error">
+          Something went wrong. Please try WhatsApp instead.
+        </p>
+      )}
+    </motion.form>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium tracking-wide text-text-muted">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+===== FILE: src\components\gallery\GalleryContent.tsx =====
+
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const FILTERS = [
+  "All",
+  "Invisible Grills",
+  "Mosquito Nets",
+  "PVC Folding Doors",
+];
+
+const PROJECTS = [
+  {
+    title: "Luxury Balcony Invisible Grill",
+    category: "Invisible Grills",
+    image: "/images/gallery/gallery-1.webp",
+  },
+  {
+    title: "Floor-to-Ceiling Window Invisible Grill",
+    category: "Invisible Grills",
+    image: "/images/gallery/gallery-2.webp",
+  },
+  {
+    title: "Sliding Mosquito Net",
+    category: "Mosquito Nets",
+    image: "/images/gallery/gallery-3.webp",
+  },
+  {
+    title: "Honeycomb Mosquito Net",
+    category: "Mosquito Nets",
+    image: "/images/gallery/gallery-4.webp",
+  },
+  {
+    title: "PVC Folding Partition Door",
+    category: "PVC Folding Doors",
+    image: "/images/gallery/gallery-5.webp",
+  },
+  {
+    title: "Professional Installation",
+    category: "Installation",
+    image: "/images/gallery/gallery-6.webp",
+  },
+];
+
+export default function GalleryContent() {
+  const [activeFilter, setActiveFilter] = useState("All");
+
+  const filtered =
+    activeFilter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === activeFilter);
+
+  return (
+    <>
+      {/* Filter tabs */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: EASE_LUXURY }}
+        className="mb-12 flex flex-wrap justify-center gap-3"
+      >
+        {FILTERS.map((filter) => (
+          <button
+            key={filter}
+            onClick={() => setActiveFilter(filter)}
+            className={`rounded-full border px-5 py-2 text-sm font-medium transition-all duration-300 ease-luxury ${
+              activeFilter === filter
+                ? "border-accent-gold bg-accent-gold/10 text-accent-gold"
+                : "border-border text-text-secondary hover:border-accent-gold/40 hover:text-text-primary"
+            }`}
+          >
+            {filter}
+          </button>
+        ))}
+      </motion.div>
+
+      {/* Grid */}
+      <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {filtered.map((project) => (
+            <motion.div
+              key={project.title}
+              layout
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.4, ease: EASE_LUXURY }}
+              className="group glass-panel relative aspect-[4/5] overflow-hidden"
+            >
+              <Image
+                src={project.image}
+                alt={project.title}
+                fill sizes="100vw"
+                className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <p className="text-xs font-medium tracking-wide text-accent-gold">
+                  {project.category}
+                </p>
+                <h3 className="mt-1 font-display text-lg text-text-primary">
+                  {project.title}
+                </h3>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </>
+  );
+}
+
+===== FILE: src\components\home\About.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+export default function About() {
+  return (
+    <section className="bg-surface px-6 py-24 md:py-40">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2 md:gap-20">
+        {/* Image */}
+        <motion.div
+          initial={{ opacity: 0, x: -24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="relative aspect-[4/5] w-full overflow-hidden rounded-lg"
+        >
+          <Image
+            src="/images/about-installer.webp"
+            alt="Arsh Enterprises installation work"
+            fill sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+        </motion.div>
+
+        {/* Copy */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            OUR STORY
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Six Years of Protecting
+            <br />
+            What Matters <span className="italic text-accent-gold">Most</span>
+          </h2>
+          <p className="mt-6 text-lg leading-relaxed text-text-secondary">
+            For 6 years, Arsh Enterprises has protected Mumbai &amp; Thane
+            homes and businesses â€” not with the cheapest materials, but with
+            marine-grade SS 316 stainless steel built to survive this
+            city&apos;s weather. What started as a single installer&apos;s
+            promise is now trusted by 1000+ clients.
+          </p>
+          <Link
+            href="/about"
+            className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-text-primary transition-colors hover:text-accent-gold"
+          >
+            Our Full Story
+            <span aria-hidden>â†’</span>
+          </Link>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\BeforeAfterSlider.tsx =====
+
+"use client";
+
+import { useRef, useState, useCallback } from "react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+interface BeforeAfterPair {
+  title: string;
+  before: string;
+  after: string;
+}
+
+const PAIRS: BeforeAfterPair[] = [
+  {
+    title: "Balcony, Mira Road East",
+    before: "/images/before-after/pair-1-before.webp",
+    after: "/images/before-after/pair-1-after.webp",
+  },
+  {
+    title: "Living Room Window, Thane",
+    before: "/images/before-after/pair-2-before.webp",
+    after: "/images/before-after/pair-2-after.webp",
+  },
+];
+
+function SliderCard({ pair }: { pair: BeforeAfterPair }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState(50);
+  const dragging = useRef(false);
+
+  const updatePosition = useCallback((clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setPosition(Math.min(100, Math.max(0, pct)));
+  }, []);
+
+  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!dragging.current) return;
+    const clientX =
+      "touches" in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+    updatePosition(clientX);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative aspect-[16/10] w-full cursor-ew-resize select-none overflow-hidden rounded-lg"
+      onMouseDown={() => (dragging.current = true)}
+      onMouseUp={() => (dragging.current = false)}
+      onMouseLeave={() => (dragging.current = false)}
+      onMouseMove={handleMove}
+      onTouchStart={() => (dragging.current = true)}
+      onTouchEnd={() => (dragging.current = false)}
+      onTouchMove={handleMove}
+    >
+      {/* After image (base layer) */}
+      <Image
+        src={pair.after}
+        alt={`${pair.title} â€” after`}
+        fill sizes="100vw"
+        className="pointer-events-none object-cover"
+      />
+
+      {/* Before image (clipped via clip-path â€” avoids width distortion) */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+      >
+        <Image
+          src={pair.before}
+          alt={`${pair.title} â€” before`}
+          fill sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+
+      {/* Divider line + handle */}
+      <div
+        className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent-gold"
+        style={{ left: `${position}%` }}
+      >
+        <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full gold-gradient shadow-lg">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M5 2L1 7L5 12" stroke="#0B1114" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 2L13 7L9 12" stroke="#0B1114" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Labels */}
+      <span className="pointer-events-none absolute left-4 top-4 rounded-sm bg-background/60 px-3 py-1 text-xs font-medium text-text-primary backdrop-blur-sm">
+        Before
+      </span>
+      <span className="pointer-events-none absolute right-4 top-4 rounded-sm bg-background/60 px-3 py-1 text-xs font-medium text-text-primary backdrop-blur-sm">
+        After
+      </span>
+    </div>
+  );
+}
+
+export default function BeforeAfterSlider() {
+  return (
+    <section className="bg-background px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mb-16 max-w-2xl"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            SEE THE DIFFERENCE
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Drag to Reveal â€”{" "}
+            <span className="italic text-accent-gold">Protection, Invisible</span>
+          </h2>
+          <p className="mt-4 text-text-secondary">
+            Drag the slider to see how our invisible grills protect your
+            home without changing how it looks.
+          </p>
+        </motion.div>
+
+        <div className="grid gap-10 md:grid-cols-2">
+          {PAIRS.map((pair, i) => (
+            <motion.div
+              key={pair.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.7, delay: i * 0.15, ease: EASE_LUXURY }}
+            >
+              <div className="glass-panel overflow-hidden p-2">
+                <SliderCard pair={pair} />
+              </div>
+              <p className="mt-3 text-sm text-text-secondary">
+                {pair.title}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\ContactSection.tsx =====
+
+
+===== FILE: src\components\home\FAQ.tsx =====
+
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const FAQS = [
+  {
+    q: "What makes SS 316 different from regular steel grills?",
+    a: "SS 316 is marine-grade stainless steel, engineered to resist corrosion in humid, coastal environments like Mumbai. Most local fabricators use SS 304 or galvanized steel, which corrodes within a few years â€” SS 316 is built to last significantly longer.",
+  },
+  {
+    q: "Do you provide free site measurement?",
+    a: "Yes â€” free measurement is available across Mumbai & Thane. Message us on WhatsApp to schedule a visit at your convenience.",
+  },
+  {
+    q: "Which mosquito net type is right for my window?",
+    a: "It depends on your window/door type â€” sliding tracks need sliding nets, frequently opened doors suit pleated or honeycomb nets, and standard fixed windows work well with standard nets. We assess this during your free measurement visit.",
+  },
+  {
+    q: "What areas do you service?",
+    a: "We currently service the Mumbai & Thane region directly â€” no subcontractors, so quality stays consistent across every installation.",
+  },
+  {
+    q: "How long does installation take?",
+    a: "[NEEDS ARSH INPUT] â€” typical installation timeline to be confirmed.",
+  },
+  {
+    q: "Is there a warranty on the installation?",
+    a: "[NEEDS ARSH INPUT] â€” warranty terms to be confirmed.",
+  },
+];
+
+function FAQItem({
+  q,
+  a,
+  isOpen,
+  onClick,
+}: {
+  q: string;
+  a: string;
+  isOpen: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <div className="glass-panel overflow-hidden">
+      <button
+        onClick={onClick}
+        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+      >
+        <span className="font-medium text-text-primary">{q}</span>
+        <motion.span
+          animate={{ rotate: isOpen ? 45 : 0 }}
+          transition={{ duration: 0.3, ease: EASE_LUXURY }}
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-accent-gold/40 text-accent-gold"
+        >
+          +
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE_LUXURY }}
+            className="overflow-hidden"
+          >
+            <p className="px-6 pb-5 text-sm leading-relaxed text-text-secondary">
+              {a}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function FAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <section className="bg-background px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-3xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mb-12 text-center"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            QUESTIONS &amp; ANSWERS
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Frequently Asked{" "}
+            <span className="italic text-accent-gold">Questions</span>
+          </h2>
+        </motion.div>
+
+        <div className="space-y-4">
+          {FAQS.map((faq, i) => (
+            <motion.div
+              key={faq.q}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: EASE_LUXURY }}
+            >
+              <FAQItem
+                q={faq.q}
+                a={faq.a}
+                isOpen={openIndex === i}
+                onClick={() => setOpenIndex(openIndex === i ? null : i)}
+              />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\FeaturedProjects.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+import Image from "next/image";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const PROJECTS = [
+  {
+    title: "High-Rise Apartment, Mira Road",
+    product: "Invisible Grills",
+    image: "/images/projects/project-1.webp",
+  },
+  {
+    title: "Luxury Balcony, Thane",
+    product: "Pleated Mosquito Nets",
+    image: "/images/projects/project-2.webp",
+  },
+  {
+    title: "Commercial Office, Mumbai",
+    product: "PVC Folding Doors",
+    image: "/images/projects/project-3.webp",
+  },
+  {
+    title: "Residential Complex, Mira Road East",
+    product: "Honeycomb Mosquito Nets",
+    image: "/images/projects/project-4.webp",
+  },
+];
+
+export default function FeaturedProjects() {
+  return (
+    <section className="bg-background px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mb-16 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end"
+        >
+          <div className="max-w-xl">
+            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+              FEATURED PROJECTS
+            </p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+              Real Homes,{" "}
+              <span className="italic text-accent-gold">Real Protection</span>
+            </h2>
+          </div>
+          <a
+            href="/gallery"
+            className="text-sm font-semibold text-text-primary transition-colors hover:text-accent-gold"
+          >
+            View Full Gallery â†’
+          </a>
+        </motion.div>
+
+        <div className="space-y-24 md:space-y-40">
+          {PROJECTS.map((project, i) => (
+            <motion.div
+              key={project.title}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.9, ease: EASE_LUXURY }}
+              className={`flex flex-col gap-6 ${
+                i % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row"
+              } md:items-center md:gap-12`}
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg md:w-2/3">
+                <Image
+                  src={project.image}
+                  alt={project.title}
+                  fill sizes="100vw"
+                  className="object-cover transition-transform duration-700 ease-luxury hover:scale-105"
+                />
+              </div>
+              <div className="md:w-1/3">
+                <p className="text-xs font-medium tracking-wide text-accent-gold">
+                  {project.product}
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-medium text-text-primary">
+                  {project.title}
+                </h3>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\Hero.tsx =====
+
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import dynamic from "next/dynamic";
+import {
+  motion,
+  type Variants,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+
+/* 3D wire scene loads after first paint so it never blocks the headline. */
+const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const lineReveal: Variants = {
+  hidden: { y: "110%" },
+  visible: (delay: number) => ({
+    y: "0%",
+    transition: { duration: 1, delay, ease: EASE_LUXURY },
+  }),
+};
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, delay, ease: EASE_LUXURY },
+  }),
+};
+
+export default function Hero() {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [sceneReady, setSceneReady] = useState(false);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
+  const sy = useSpring(my, { stiffness: 60, damping: 20 });
+  const textX = useTransform(sx, (v) => v * -14);
+  const textY = useTransform(sy, (v) => v * -10);
+
+  const handleHeroMove = (e: React.MouseEvent<HTMLElement>) => {
+    mx.set(e.clientX / window.innerWidth - 0.5);
+    my.set(e.clientY / window.innerHeight - 0.5);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: py * -6, y: px * 6 });
+  };
+
+  return (
+    <section
+      onMouseMove={handleHeroMove}
+      className="relative flex min-h-screen w-full flex-col overflow-hidden"
+    >
+      {/* Vignette + gradient overlay for legibility and depth */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/60 to-background/95" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background/75 via-transparent to-background/20" />
+      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_center,transparent_40%,rgba(11,17,20,0.6)_100%)]" />
+
+      {/* 3D steel-wire scene with gold light sweep */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: sceneReady ? 1 : 0 }}
+        transition={{ duration: 1.6, ease: "easeOut" }}
+        className="pointer-events-none absolute inset-0"
+      >
+        <HeroScene onReady={() => setSceneReady(true)} />
+      </motion.div>
+
+      {/* Keeps the headline readable over the wires */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/80 via-background/30 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_80%_60%,rgba(200,154,74,0.10),transparent_55%)]" />
+
+      {/* Film grain texture for cinematic feel */}
+      <div className="film-grain pointer-events-none absolute inset-0 opacity-[0.04]" />
+
+      {/* Content â€” flex layout guarantees no overlap regardless of viewport height */}
+      <div className="relative z-10 flex flex-1 flex-col justify-center px-6 py-32 md:py-40">
+        <motion.div
+          style={{ x: textX, y: textY }}
+          className="mx-auto w-full max-w-7xl"
+        >
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={0.1}
+            variants={fadeUp}
+            className="mb-5 flex items-center gap-3 text-sm font-medium tracking-[0.25em] text-accent-gold"
+          >
+            <span className="h-px w-8 bg-accent-gold" />
+            PREMIUM HOME PROTECTION SOLUTIONS
+          </motion.p>
+
+          <h1 className="font-display text-5xl font-medium leading-[0.95] text-text-primary sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+            <span className="block overflow-hidden">
+              <motion.span
+                initial="hidden"
+                animate="visible"
+                custom={0.3}
+                variants={lineReveal}
+                className="block"
+              >
+                Protect Your Home
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial="hidden"
+                animate="visible"
+                custom={0.45}
+                variants={lineReveal}
+                className="block"
+              >
+                Without Compromising
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                initial="hidden"
+                animate="visible"
+                custom={0.6}
+                variants={lineReveal}
+                className="shimmer-text block font-display italic"
+              >
+                The View
+              </motion.span>
+            </span>
+          </h1>
+
+          <motion.p
+            initial="hidden"
+            animate="visible"
+            custom={0.85}
+            variants={fadeUp}
+            className="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary"
+          >
+            Marine-grade SS 316 invisible grills, mosquito nets &amp; PVC
+            folding doors â€” trusted by 1000+ homes and businesses across
+            Mumbai &amp; Thane.
+          </motion.p>
+
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={1}
+            variants={fadeUp}
+            className="mt-10 flex flex-wrap gap-4"
+          >
+            <a
+              href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative overflow-hidden rounded-sm px-10 py-4 text-sm font-semibold text-background"
+            >
+              <span className="absolute inset-0 gold-gradient transition-transform duration-500 ease-luxury group-hover:scale-105" />
+              <span className="relative">Get Free Measurement</span>
+            </a>
+            <a
+              href="/gallery"
+              className="group relative rounded-sm border border-accent-gold/40 px-10 py-4 text-sm font-semibold text-text-primary transition-colors duration-300 hover:border-accent-gold hover:bg-accent-gold/10"
+            >
+              View Our Work
+            </a>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Bottom row â€” stats card + scroll indicator, always below content, never overlapping */}
+      <div className="relative z-10 flex items-center justify-between px-6 pb-10 md:px-16 md:pb-14">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 1.6 }}
+          className="flex flex-col items-center gap-2"
+        >
+          <span className="text-xs tracking-widest text-text-muted">
+            SCROLL
+          </span>
+          <div className="h-10 w-px overflow-hidden bg-text-muted/30">
+            <div className="h-full w-full origin-top animate-scroll-line bg-accent-gold" />
+          </div>
+        </motion.div>
+
+        <motion.div
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            rotateX: tilt.x,
+            rotateY: tilt.y,
+          }}
+          transition={{
+            opacity: { duration: 0.8, delay: 1.3, ease: EASE_LUXURY },
+            y: { duration: 0.8, delay: 1.3, ease: EASE_LUXURY },
+            rotateX: { duration: 0.3, ease: "easeOut" },
+            rotateY: { duration: 0.3, ease: "easeOut" },
+          }}
+          style={{ transformStyle: "preserve-3d", perspective: 800 }}
+          className="glass-panel stat-card hidden gap-8 whitespace-nowrap px-8 py-6 md:flex"
+        >
+          <CountStat targetNumber={6} suffix="+" label="Years" delay={1.5} />
+          <Divider />
+          <CountStat targetNumber={1000} suffix="+" label="Clients" delay={1.65} />
+          <Divider />
+          <StaticStat value="SS 316" label="Marine Grade" delay={1.8} />
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function CountStat({
+  targetNumber,
+  suffix,
+  label,
+  delay,
+}: {
+  targetNumber: number;
+  suffix: string;
+  label: string;
+  delay: number;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const timeout = setTimeout(() => {
+      const duration = 1200;
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCount(Math.round(eased * targetNumber));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, delay * 1000);
+    return () => clearTimeout(timeout);
+  }, [inView, delay, targetNumber]);
+
+  return (
+    <div ref={ref} className="text-center">
+      <p className="font-display text-2xl font-semibold text-text-primary">
+        {count}
+        {suffix}
+      </p>
+      <p className="mt-0.5 text-xs text-text-muted">{label}</p>
+    </div>
+  );
+}
+
+function StaticStat({
+  value,
+  label,
+  delay,
+}: {
+  value: string;
+  label: string;
+  delay: number;
+}) {
+  return (
+    <div className="text-center">
+      <p className="font-display text-2xl font-semibold text-accent-gold">
+        {value}
+      </p>
+      <p className="mt-0.5 text-xs text-text-muted">{label}</p>
+    </div>
+  );
+}
+
+function Divider() {
+  return <div className="w-px bg-border" />;
+}
+
+===== FILE: src\components\home\HeroScene.tsx =====
+
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MutableRefObject } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+
+type PointerRef = MutableRefObject<{ x: number; y: number }>;
+
+type LayerProps = {
+  z: number;
+  spacing: number;
+  opacity: number;
+  speed: number;
+  phase: number;
+  span: number;
+  radius: number;
+};
+
+const WIRE_HEIGHT = 16;
+
+/* Small deterministic random so particle positions are stable. */
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* One plane of tensioned steel wires, drawn as a single instanced mesh. */
+function WireLayer({
+  z,
+  spacing,
+  opacity,
+  speed,
+  phase,
+  span,
+  radius,
+}: LayerProps) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const count = Math.ceil(span / spacing);
+
+  useFrame(({ clock }) => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const t = clock.elapsedTime * speed + phase;
+    for (let i = 0; i < count; i++) {
+      dummy.position.set(
+        (i - (count - 1) / 2) * spacing + Math.sin(t + i * 0.9) * 0.006,
+        0,
+        z
+      );
+      dummy.rotation.set(0, 0, Math.sin(t * 1.2 + i * 1.7) * 0.0012);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[undefined, undefined, count]}
+      frustumCulled={false}
+    >
+      <cylinderGeometry args={[radius, radius, WIRE_HEIGHT, 6]} />
+      <meshStandardMaterial
+        color="#dfe6ea"
+        metalness={1}
+        roughness={0.28}
+        emissive="#243038"
+        emissiveIntensity={1}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+      />
+    </instancedMesh>
+  );
+}
+
+/* Floating gold dust for depth. */
+function Dust({ count }: { count: number }) {
+  const ref = useRef<THREE.Points>(null);
+
+  const { positions, texture } = useMemo(() => {
+    const rand = mulberry32(7);
+    const p = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      p[i * 3] = (rand() - 0.5) * 16;
+      p[i * 3 + 1] = (rand() - 0.5) * 9;
+      p[i * 3 + 2] = -3 + rand() * 6;
+    }
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255,226,160,1)");
+      g.addColorStop(1, "rgba(255,226,160,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    return { positions: p, texture: new THREE.CanvasTexture(c) };
+  }, [count]);
+
+  useFrame(({ clock }) => {
+    const pts = ref.current;
+    if (!pts) return;
+    const t = clock.elapsedTime;
+    pts.rotation.y = t * 0.02;
+    pts.position.y = Math.sin(t * 0.2) * 0.12;
+  });
+
+  return (
+    <points ref={ref} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={texture}
+        size={0.11}
+        sizeAttenuation
+        transparent
+        opacity={0.55}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+/* A warm gold light sweeps across the wires, a cool one answers from the other side. */
+function Lights() {
+  const gold = useRef<THREE.PointLight>(null);
+  const cool = useRef<THREE.PointLight>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (gold.current) gold.current.position.x = Math.sin(t * 0.4) * 6.5;
+    if (cool.current)
+      cool.current.position.x = Math.sin(t * 0.4 + Math.PI) * 6.5;
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.25} />
+      <pointLight
+        ref={gold}
+        position={[0, 0.8, 2.6]}
+        color="#e0b968"
+        intensity={55}
+        distance={10}
+        decay={1.6}
+      />
+      <pointLight
+        ref={cool}
+        position={[0, -0.6, 2.4]}
+        color="#9bb8d3"
+        intensity={22}
+        distance={10}
+        decay={1.6}
+      />
+    </>
+  );
+}
+
+/* Slow dolly-in on load, then gentle drift plus mouse parallax. */
+function Rig({ pointer }: { pointer: PointerRef }) {
+  useFrame(({ camera, clock }, dt) => {
+    const t = clock.elapsedTime;
+    const intro = Math.min(t / 2.4, 1);
+    const eased = 1 - Math.pow(1 - intro, 3);
+    const k = 1 - Math.exp(-dt * 2.5);
+    const tx = pointer.current.x * 0.55 + Math.sin(t * 0.18) * 0.35;
+    const ty = pointer.current.y * 0.3 + Math.cos(t * 0.14) * 0.12;
+    camera.position.x += (tx - camera.position.x) * k;
+    camera.position.y += (ty - camera.position.y) * k;
+    camera.position.z = 7.6 - 1.6 * eased;
+    camera.lookAt(0, 0, 0);
+  });
+  return null;
+}
+
+function Scene({ mobile, pointer }: { mobile: boolean; pointer: PointerRef }) {
+  const m = mobile ? 1.25 : 1;
+  const span = mobile ? 9 : 16;
+  return (
+    <>
+      <Lights />
+      <Rig pointer={pointer} />
+      <WireLayer z={-3.2} spacing={0.62 * m} opacity={0.22} speed={0.6} phase={0} span={span} radius={0.011} />
+      <WireLayer z={-1.4} spacing={0.5 * m} opacity={0.4} speed={0.8} phase={2} span={span} radius={0.008} />
+      <WireLayer z={0.6} spacing={0.42 * m} opacity={0.7} speed={1} phase={4} span={span} radius={0.0055} />
+      <Dust count={mobile ? 60 : 130} />
+    </>
+  );
+}
+
+export default function HeroScene({ onReady }: { onReady?: () => void }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  const [active, setActive] = useState(true);
+  const [mobile] = useState(
+    () => window.matchMedia("(max-width: 767px)").matches
+  );
+  const [reduced] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [supported] = useState(() => {
+    try {
+      const c = document.createElement("canvas");
+      return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+
+  /* Stop rendering when the hero is scrolled out of view. */
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) =>
+      setActive(entry.isIntersecting)
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  if (!supported) return null;
+
+  return (
+    <div ref={wrapRef} className="h-full w-full">
+      <Canvas
+        dpr={mobile ? [1, 1.25] : [1, 1.75]}
+        camera={{ position: [0, 0, 7.6], fov: 40, near: 0.1, far: 40 }}
+        gl={{
+          antialias: !mobile,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+        frameloop={reduced ? "demand" : active ? "always" : "never"}
+        onCreated={() => onReady?.()}
+      >
+        <Scene mobile={mobile} pointer={pointer} />
+      </Canvas>
+    </div>
+  );
+}
+
+===== FILE: src\components\home\Services.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const SERVICES = [
+  {
+    title: "Invisible Grills",
+    tagline: "Safety that disappears into the view",
+    image: "/images/services/invisible-grills.webp",
+    href: "/services/invisible-grills",
+  },
+  {
+    title: "Mosquito Nets",
+    tagline: "Fresh air, zero compromise",
+    image: "/images/services/mosquito-nets.webp",
+    href: "/services/mosquito-nets",
+  },
+  {
+    title: "Pleated Mosquito Nets",
+    tagline: "Retractable elegance for modern doors",
+    image: "/images/services/pleated-nets.webp",
+    href: "/services/mosquito-nets",
+  },
+  {
+    title: "Sliding Window Nets",
+    tagline: "Built for your window's exact track",
+    image: "/images/services/sliding-nets.webp",
+    href: "/services/mosquito-nets",
+  },
+  {
+    title: "Honeycomb Mosquito Nets",
+    tagline: "Premium mesh, seamless fold",
+    image: "/images/services/honeycomb-nets.webp",
+    href: "/services/mosquito-nets",
+  },
+  {
+    title: "PVC Folding Doors",
+    tagline: "Smart partitions for flexible spaces",
+    image: "/images/services/pvc-doors.webp",
+    href: "/services/pvc-doors",
+  },
+];
+
+export default function Services() {
+  return (
+    <section className="bg-background px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mb-16 max-w-2xl"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            OUR RANGE
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Six Solutions, One Standard â€”{" "}
+            <span className="italic text-accent-gold">Marine-Grade</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((service, i) => (
+            <motion.div
+              key={service.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{
+                duration: 0.7,
+                delay: (i % 3) * 0.1,
+                ease: EASE_LUXURY,
+              }}
+            >
+              <Link
+                href={service.href}
+                className="group glass-panel relative block aspect-[4/5] overflow-hidden"
+              >
+                {/* Background image */}
+                <Image
+                  src={service.image}
+                  alt={service.title}
+                  fill sizes="100vw"
+                  className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
+                />
+
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-background/10" />
+
+                {/* Content */}
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <h3 className="font-display text-xl font-medium text-text-primary">
+                    {service.title}
+                  </h3>
+                  <span className="mt-1 block h-px w-0 bg-accent-gold transition-all duration-500 ease-luxury group-hover:w-12" />
+                  <p className="mt-3 text-sm text-text-secondary">
+                    {service.tagline}
+                  </p>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\Testimonials.tsx =====
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const STATS = [
+  { target: 1000, suffix: "+", label: "Happy Clients" },
+  { target: 6, suffix: "+", label: "Years Experience" },
+  { target: 115, suffix: "K+", label: "Monthly Reach" },
+  { target: 4, suffix: "-Variant", label: "Mosquito Net Range" },
+];
+
+// 15 Custom Reviews for Arsh Netting Solutions
+const REVIEWS = [
+  {
+    id: 1,
+    name: "Rajesh Deshmukh",
+    location: "Thane",
+    product: "Pleated Mosquito Net",
+    text: "Got the pleated mosquito nets installed for our balcony in Thane. The quality is premium and the sliding mechanism is extremely smooth. Highly recommended for high-rise apartments!"
+  },
+  {
+    id: 2,
+    name: "Sneha Patil",
+    location: "Andheri",
+    product: "Invisible Grill",
+    text: "As a mother of two toddlers, safety was my biggest concern. Arsh Netting installed invisible grills in our flat. They look elegant and don't block the view at all. Great job!"
+  },
+  {
+    id: 3,
+    name: "Amit Kadam",
+    location: "Borivali",
+    product: "Velcro Mosquito Net",
+    text: "Quick service and very professional staff. They took exact measurements and fitted the nets perfectly on our bedroom windows. No more mosquito problems at night."
+  },
+  {
+    id: 4,
+    name: "Pooja Shirke",
+    location: "Kalyan",
+    product: "Pigeon Netting",
+    text: "We were tired of pigeons ruining our AC units. The Arsh team did a fantastic job with the bird netting. Clean, neat, and very sturdy installation."
+  },
+  {
+    id: 5,
+    name: "Rohan Joshi",
+    location: "Navi Mumbai",
+    product: "Pleated Net",
+    text: "I loved their attention to detail. The pleated nets blend perfectly with our UPVC windows. They delivered exactly what they promised on time."
+  },
+  {
+    id: 6,
+    name: "Neha Kulkarni",
+    location: "Dadar",
+    product: "Invisible Grill",
+    text: "Very happy with the invisible grills installed in our living room balcony. It gives an open feel to the house while keeping it 100% secure."
+  },
+  {
+    id: 7,
+    name: "Suresh Shinde",
+    location: "Mulund",
+    product: "Roller Mosquito Net",
+    text: "Top-notch material and excellent finishing. The roller nets are very convenient to use. The installation team was polite and cleaned up everything before leaving."
+  },
+  {
+    id: 8,
+    name: "Meera Jadhav",
+    location: "Goregaon",
+    product: "Pleated Mosquito Net",
+    text: "Arsh Netting Solutions provided the best quote. The pleated nets look very modern, slide like butter, and are incredibly easy to maintain."
+  },
+  {
+    id: 9,
+    name: "Vishal Pawar",
+    location: "Powai",
+    product: "Balcony Invisible Grill",
+    text: "Excellent work! The invisible grill installation took just a few hours. The wire tension is perfect and it feels very safe for our indoor pets."
+  },
+  {
+    id: 10,
+    name: "Aarti Gokhale",
+    location: "Vile Parle",
+    product: "Window Mosquito Net",
+    text: "Good quality mesh that doesn't block the breeze. The frame color matched our windows perfectly. Very satisfied with the overall service."
+  },
+  {
+    id: 11,
+    name: "Kiran Wagh",
+    location: "Dombivli",
+    product: "Bird Netting",
+    text: "Highly professional team. They covered our entire duct area with high-quality netting. Finally got rid of the pigeon menace in our building!"
+  },
+  {
+    id: 12,
+    name: "Supriya Chavan",
+    location: "Khar",
+    product: "Pleated Door Net",
+    text: "Installed a pleated mesh door for the main entrance. It keeps all insects out without compromising the cross-ventilation in our hallway."
+  },
+  {
+    id: 13,
+    name: "Milind Rane",
+    location: "Mira Road",
+    product: "Invisible Grill",
+    text: "The finishing of the invisible grill is flawless. You can hardly notice it from a distance. A must-have for anyone living on higher floors."
+  },
+  {
+    id: 14,
+    name: "Aditi Sawant",
+    location: "Bandra",
+    product: "Mosquito Net",
+    text: "Prompt response and fast execution. I called them on a Tuesday, and by Thursday, the nets were fully installed. The material feels very durable."
+  },
+  {
+    id: 15,
+    name: "Prasad Kale",
+    location: "Thane West",
+    product: "Complete Home Solution",
+    text: "We got both invisible grills and pleated mosquito nets done for our new 3BHK. Arsh Netting gave us a great combo deal. Superb workmanship!"
+  }
+];
+
+function AnimatedStat({
+  target,
+  suffix,
+  label,
+  delay,
+}: {
+  target: number;
+  suffix: string;
+  label: string;
+  delay: number;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const timeout = setTimeout(() => {
+      const duration = 1400;
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCount(Math.round(eased * target));
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, delay * 1000);
+    return () => clearTimeout(timeout);
+  }, [inView, delay, target]);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay, ease: EASE_LUXURY }}
+      className="glass-panel px-6 py-10 text-center"
+    >
+      <p className="font-display text-4xl font-semibold text-accent-gold md:text-5xl">
+        {count}
+        {suffix}
+      </p>
+      <p className="mt-2 text-sm text-text-secondary">{label}</p>
+    </motion.div>
+  );
+}
+
+export default function Testimonials() {
+  return (
+    <section className="bg-surface-alt px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        {/* Header Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mx-auto mb-16 max-w-2xl text-center"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            TRUSTED ACROSS MUMBAI &amp; THANE
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Numbers That{" "}
+            <span className="italic text-accent-gold">Speak for Us</span>
+          </h2>
+        </motion.div>
+
+        {/* Animated Stats Section */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {STATS.map((stat, i) => (
+            <AnimatedStat
+              key={stat.label}
+              target={stat.target}
+              suffix={stat.suffix}
+              label={stat.label}
+              delay={i * 0.15}
+            />
+          ))}
+        </div>
+
+        {/* Reviews Grid Section */}
+        <div className="mt-24">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, ease: EASE_LUXURY }}
+            className="mx-auto mb-12 text-center"
+          >
+            <h3 className="font-display text-2xl font-medium text-text-primary md:text-3xl">
+              What Our Clients Say
+            </h3>
+          </motion.div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {REVIEWS.map((review, i) => (
+              <motion.div
+                key={review.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, delay: (i % 3) * 0.15, ease: EASE_LUXURY }}
+                className="glass-panel flex flex-col justify-between p-6 text-left"
+              >
+                <div>
+                  <div className="mb-4 flex items-start justify-between gap-4">
+                    <div>
+                      <p className="font-display text-lg font-semibold text-text-primary">
+                        {review.name}
+                      </p>
+                      <p className="text-xs text-text-secondary">{review.location}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-accent-gold/10 px-3 py-1 text-[10px] font-medium tracking-wider text-accent-gold uppercase">
+                      {review.product}
+                    </span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-text-secondary">
+                    &ldquo;{review.text}&rdquo;
+                  </p>
+                </div>
+                
+                {/* 5-Star Rating */}
+                <div className="mt-6 flex gap-1 text-accent-gold">
+                  {[...Array(5)].map((_, index) => (
+                    <svg key={index} className="h-4 w-4 fill-current" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\home\VideoGallery.tsx =====
+
+"use client";
+
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { VIDEOS } from "@/lib/videos";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+function VideoCard({
+  video,
+  index,
+}: {
+  video: (typeof VIDEOS)[number];
+  index: number;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  const handleEnter = () => {
+    videoRef.current?.play().catch(() => {});
+    setPlaying(true);
+  };
+
+  const handleLeave = () => {
+    videoRef.current?.pause();
+    if (videoRef.current) videoRef.current.currentTime = 0;
+    setPlaying(false);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay: index * 0.1, ease: EASE_LUXURY }}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      className="glass-panel group relative aspect-[9/16] w-full overflow-hidden"
+    >
+      <video
+        ref={videoRef}
+        src={video.src}
+        poster={video.poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        className="h-full w-full object-cover"
+      />
+
+      <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+
+      {!playing && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full gold-gradient">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              className="translate-x-0.5"
+            >
+              <path d="M4 2.5L15 9L4 15.5V2.5Z" fill="#0B1114" />
+            </svg>
+          </div>
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 p-5">
+        <p className="text-sm font-medium text-text-primary">
+          {video.title}
+        </p>
+        <p className="mt-1 text-xs text-accent-gold">
+          {video.tag}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function VideoGallery() {
+  return (
+    <section className="bg-surface px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mb-16 max-w-2xl"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            SEE IT IN ACTION
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Installations That{" "}
+            <span className="italic text-accent-gold">Speak for Themselves</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {VIDEOS.map((video, i) => (
+            <VideoCard key={video.title} video={video} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+===== FILE: src\components\home\WhyChooseUs.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const FEATURES = [
+  {
+    title: "Marine-Grade SS 316",
+    detail:
+      "Stainless steel that resists Mumbai's coastal humidity, where standard SS 304 corrodes within years.",
+    icon: ["M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z", "M9 12l2 2 4-4"],
+  },
+  {
+    title: "Precision Tensioning",
+    detail:
+      "Aluminium ferrules keep every wire perfectly taut for years, so your grill stays secure and straight.",
+    icon: [
+      "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1",
+      "M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1",
+    ],
+  },
+  {
+    title: "Made to Measure",
+    detail:
+      "Every grill, net and partition is matched to your exact window, door or opening.",
+    icon: [
+      "M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z",
+      "m14.5 12.5 2-2",
+      "m11.5 9.5 2-2",
+      "m8.5 6.5 2-2",
+      "m17.5 15.5 2-2",
+    ],
+  },
+  {
+    title: "Free Measurement",
+    detail: "Free on-site measurement across Mumbai & Thane.",
+    icon: ["M3 11l9-8 9 8", "M5 10v10h14V10", "M10 20v-6h4v6"],
+  },
+  {
+    title: "Safe for Your Family",
+    detail:
+      "Nearly invisible grills keep children, pets and elderly family members safe without blocking your view.",
+    icon: [
+      "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+    ],
+  },
+  {
+    title: "6+ Years, 1000+ Clients",
+    detail:
+      "Trusted by 1000+ homes and businesses across Mumbai & Thane.",
+    icon: [
+      "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+      "M8.2 13.9 7 22l5-3 5 3-1.2-8.1",
+    ],
+  },
+];
+
+export default function WhyChooseUs() {
+  return (
+    <section className="bg-surface-alt px-6 py-24 md:py-40">
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: EASE_LUXURY }}
+          className="mx-auto mb-16 max-w-2xl text-center"
+        >
+          <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
+            WHY CHOOSE US
+          </p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-text-primary md:text-4xl">
+            Built From What&apos;s{" "}
+            <span className="italic text-accent-gold">Underneath</span>,
+            <br />
+            Not Just What You See
+          </h2>
+          <p className="mt-6 text-lg leading-relaxed text-text-secondary">
+            Every Arsh Enterprises installation uses marine-grade SS 316 â€”
+            engineered to resist Mumbai&apos;s coastal humidity for years,
+            not months.
+          </p>
+        </motion.div>
+
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature, i) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{
+                duration: 0.7,
+                delay: (i % 3) * 0.1,
+                ease: EASE_LUXURY,
+              }}
+              className="glass-panel relative p-7"
+            >
+              <span className="absolute right-6 top-6 text-xs font-medium tracking-[0.2em] text-text-muted">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-accent-gold/30 bg-accent-gold/10 text-accent-gold">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {feature.icon.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                </svg>
+              </div>
+
+              <h3 className="mt-6 font-display text-lg font-medium text-text-primary">
+                {feature.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                {feature.detail}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+===== FILE: src\components\layout\FloatingCTA.tsx =====
+
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+export default function FloatingCTA() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.6);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
+          target="_blank"
+          rel="noopener noreferrer"
+          initial={{ opacity: 0, scale: 0.6, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.6, y: 20 }}
+          transition={{ duration: 0.4, ease: EASE_LUXURY }}
+          className="group fixed bottom-6 right-6 z-40 flex h-16 w-16 items-center justify-center rounded-full gold-gradient shadow-lg md:bottom-8 md:right-8"
+          aria-label="Chat on WhatsApp"
+        >
+          {/* Pulse ring */}
+          <span className="absolute inset-0 rounded-full bg-accent-gold/40 animate-cta-pulse" />
+
+          {/* WhatsApp icon */}
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="#0B1114"
+            className="relative transition-transform duration-300 ease-luxury group-hover:scale-110"
+          >
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.36-.5.06-1.13.09-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.95-4.38-.14-.19-1.19-1.58-1.19-3.02s.76-2.14 1.03-2.43c.27-.29.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.19-.15.3-.29.47-.14.16-.3.36-.43.48-.14.14-.29.29-.13.57.17.28.75 1.23 1.6 1.99 1.1.98 2.03 1.29 2.31 1.43.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.27.36-.22.6-.13.24.1 1.53.72 1.79.85.27.13.44.19.51.3.06.11.06.63-.18 1.3z" />
+          </svg>
+        </motion.a>
+      )}
+    </AnimatePresence>
+  );
+}
+
+===== FILE: src\components\layout\Footer.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+import Link from "next/link";
+import Logo from "@/components/ui/Logo";
+
+const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
+
+const LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Contact", href: "/contact" },
+];
+
+export default function Footer() {
+  return (
+    <footer className="relative overflow-hidden border-t border-border bg-surface px-6 py-16">
+      {/* Subtle depth glow, consistent with rest of site */}
+      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-accent-gold/[0.05] blur-3xl" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.8, ease: EASE_LUXURY }}
+        className="relative mx-auto max-w-7xl"
+      >
+        <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
+          {/* Logo + tagline */}
+          <div>
+            <Logo />
+            <p className="mt-3 max-w-xs text-sm text-text-secondary">
+              Marine-grade home protection solutions, trusted by 1000+
+              homes and businesses across Mumbai &amp; Thane.
+            </p>
+          </div>
+
+          {/* Quick links */}
+          <nav className="flex flex-wrap gap-x-8 gap-y-3">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm text-text-secondary transition-colors hover:text-accent-gold"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Social + contact */}
+          <div className="flex flex-col gap-3">
+            <div className="flex gap-4">
+              <a
+                href="https://www.instagram.com/arsh_enterprises_0"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="text-text-secondary transition-colors hover:text-accent-gold"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="2" y="2" width="20" height="20" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href="https://www.facebook.com/arshenterprises"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="text-text-secondary transition-colors hover:text-accent-gold"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+            </div>
+            <a
+              href="https://wa.me/918755620718"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-text-secondary transition-colors hover:text-accent-gold"
+            >
+              +91 87556 20718
+            </a>
+            <p className="max-w-[220px] text-xs text-text-muted">
+              Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia Road, Mira
+              Road East, Thane, Mumbai â€” 401107
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 border-t border-border pt-6 text-center text-xs text-text-muted">
+          Â© {new Date().getFullYear()} Arsh Enterprises. All rights reserved.
+        </div>
+      </motion.div>
+    </footer>
+  );
+}
+
+===== FILE: src\components\layout\Navbar.tsx =====
+
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Logo from "@/components/ui/Logo";
+
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Contact", href: "/contact" },
+];
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-luxury ${
+        scrolled
+          ? "glass-panel !rounded-none border-x-0 border-t-0 py-3"
+          : "bg-transparent py-6"
+      }`}
+    >
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6">
+        {/* Logo */}
+        <Link href="/" className="flex items-center">
+          <Logo />
+        </Link>
+
+        {/* Desktop links */}
+        <div className="hidden items-center gap-10 md:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm text-text-secondary transition-colors hover:text-accent-gold"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden gold-gradient rounded-sm px-6 py-2.5 text-sm font-semibold text-background transition-transform duration-300 ease-luxury hover:-translate-y-0.5 md:block"
+        >
+          Get Free Measurement
+        </a>
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="flex flex-col gap-1.5 md:hidden"
+          aria-label="Toggle menu"
+        >
+          <span
+            className={`h-px w-6 bg-text-primary transition-transform duration-300 ${
+              mobileOpen ? "translate-y-2 rotate-45" : ""
+            }`}
+          />
+          <span
+            className={`h-px w-6 bg-text-primary transition-opacity duration-300 ${
+              mobileOpen ? "opacity-0" : ""
+            }`}
+          />
+          <span
+            className={`h-px w-6 bg-text-primary transition-transform duration-300 ${
+              mobileOpen ? "-translate-y-2 -rotate-45" : ""
+            }`}
+          />
+        </button>
+      </nav>
+
+      {/* Mobile menu overlay */}
+      <div
+        className={`fixed inset-0 top-0 flex flex-col items-center justify-center gap-8 bg-background/98 backdrop-blur-xl transition-opacity duration-300 md:hidden ${
+          mobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      >
+        {NAV_LINKS.map((link, i) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            onClick={() => setMobileOpen(false)}
+            style={{ transitionDelay: `${i * 60}ms` }}
+            className="font-display text-3xl text-text-primary transition-colors hover:text-accent-gold"
+          >
+            {link.label}
+          </Link>
+        ))}
+        <a
+          href="https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="gold-gradient mt-4 rounded-sm px-8 py-3 text-sm font-semibold text-background"
+        >
+          Get Free Measurement
+        </a>
+      </div>
+    </header>
+  );
+}
+
+===== FILE: src\components\ui\GlassCard.tsx =====
+
+
+===== FILE: src\components\ui\GoldButton.tsx =====
+
+
+===== FILE: src\components\ui\Loader.tsx =====
+
+
+===== FILE: src\components\ui\Logo.tsx =====
+
+interface LogoProps {
+  className?: string;
+  showText?: boolean;
+  iconOnly?: boolean;
+}
+
+export default function Logo({
+  className = "",
+  showText = true,
+  iconOnly = false,
+}: LogoProps) {
+  return (
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      {/* House / roof icon â€” recreates the Arsh Enterprises mark */}
+      <svg
+        width="34"
+        height="34"
+        viewBox="0 0 48 48"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="shrink-0"
+      >
+        {/* Chimney */}
+        <path
+          d="M10 10V18"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          className="text-text-primary"
+        />
+        {/* Roof â€” left slope (thin outline) */}
+        <path
+          d="M4 24L22 8"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-text-primary"
+        />
+        {/* Roof â€” right slope (bold filled, gold accent) */}
+        <path
+          d="M22 8L44 24H30L22 17V8Z"
+          fill="currentColor"
+          className="text-accent-gold"
+        />
+        {/* Window grid (2x2) */}
+        <rect x="14" y="24" width="6" height="6" rx="1" fill="currentColor" className="text-text-primary" />
+        <rect x="22" y="24" width="6" height="6" rx="1" fill="currentColor" className="text-text-primary" />
+        <rect x="14" y="32" width="6" height="6" rx="1" fill="currentColor" className="text-text-primary" />
+        <rect x="22" y="32" width="6" height="6" rx="1" fill="currentColor" className="text-text-primary" />
+        {/* Base line */}
+        <path
+          d="M4 24H44"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          className="text-text-primary/40"
+        />
+      </svg>
+
+      {showText && !iconOnly && (
+        <div className="flex flex-col leading-none">
+          <span className="font-display text-lg font-semibold tracking-tight text-text-primary">
+            Arsh <span className="text-accent-gold">Enterprises</span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+===== FILE: src\components\ui\LuxuryCursor.tsx =====
+
+
+===== FILE: src\components\ui\SectionHeading.tsx =====
+
+
+===== FILE: src\hooks\useLenis.ts =====
+
+
+===== FILE: src\hooks\useMousePosition.ts =====
+
+
+===== FILE: src\lib\constants.ts =====
+
+
+===== FILE: src\lib\utils.ts =====
+
+
+===== FILE: src\lib\validations.ts =====
+
+
+===== FILE: src\lib\videos.ts =====
+
+// Videos Cloudflare R2 pe hain. Link ya folder badle to sirf VIDEO_BASE_URL badlo.
+export const VIDEO_BASE_URL =
+  "https://pub-9f4f2c552fbb4b3db86273ef73a12dfd.r2.dev";
+
+export const VIDEOS = [
+  {
+    title: "Honeycomb Mosquito Door",
+    tag: "Honeycomb Nets",
+    src: `${VIDEO_BASE_URL}/honeycomb-door-2.mp4`,
+    poster: "/images/videos/honeycomb-door-2.webp",
+  },
+  {
+    title: "Honeycomb Net Installation",
+    tag: "Honeycomb Nets",
+    src: `${VIDEO_BASE_URL}/honeycomb-door-3.mp4`,
+    poster: "/images/videos/honeycomb-door-3.webp",
+  },
+  {
+    title: "PVC Folding Door",
+    tag: "PVC Folding Doors",
+    src: `${VIDEO_BASE_URL}/pvc-folding-door-1.mp4`,
+    poster: "/images/videos/pvc-folding-door-1.webp",
+  },
+  {
+    title: "PVC Folding Partition",
+    tag: "PVC Folding Doors",
+    src: `${VIDEO_BASE_URL}/pvc-folding-door-2.mp4`,
+    poster: "/images/videos/pvc-folding-door-2.webp",
+  },
+  {
+    title: "Invisible Grill Installation",
+    tag: "Invisible Grills",
+    src: `${VIDEO_BASE_URL}/invisible-grill.mp4`,
+    poster: "/images/videos/invisible-grill.webp",
+  },
+  {
+    title: "Invisible Grill with Mosquito Net",
+    tag: "Grills + Nets",
+    src: `${VIDEO_BASE_URL}/invisible-grill-mosquito-net-2.mp4`,
+    poster: "/images/videos/invisible-grill-mosquito-net-2.webp",
+  },
+];
+
+===== FILE: src\types\index.ts =====
+

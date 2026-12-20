@@ -86,7 +86,7 @@ export default function Services() {
                 <Image
                   src={service.image}
                   alt={service.title}
-                  fill
+                  fill sizes="100vw"
                   className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
                 />
 

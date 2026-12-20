@@ -59,7 +59,7 @@ export default function MosquitoNetsPage() {
         <Image
           src="/images/services/mosquito-nets.webp"
           alt="Mosquito Nets installation"
-          fill
+          fill sizes="100vw"
           className="object-cover"
           priority
         />
@@ -95,7 +95,7 @@ export default function MosquitoNetsPage() {
                 <Image
                   src={variant.image}
                   alt={variant.name}
-                  fill
+                  fill sizes="100vw"
                   className="object-cover"
                 />
               </div>

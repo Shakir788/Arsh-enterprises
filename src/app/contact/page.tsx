@@ -55,7 +55,7 @@ export default function ContactPage() {
                 Visit Us
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Shop No. 03, Orchid Tulip, Jangid Enclave, Kanakia Road,
+                Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia Road,
                 <br />
                 Mira Road East, Thane, Mumbai, Maharashtra — 401107
               </p>
@@ -64,7 +64,7 @@ export default function ContactPage() {
             <div className="glass-panel overflow-hidden">
               <iframe
                 title="Arsh Enterprises Location"
-                src="https://www.google.com/maps?q=Orchid+Tulip+Jangid+Enclave+Kanakia+Road+Mira+Road+East+Thane+Mumbai+401107&output=embed"
+                src="https://www.google.com/maps?q=Orchid+Tulip+Building+Jangid+Enclave+Kanakia+Road+Mira+Road+East+Thane+Mumbai+401107&output=embed"
                 width="100%"
                 height="280"
                 style={{ border: 0 }}

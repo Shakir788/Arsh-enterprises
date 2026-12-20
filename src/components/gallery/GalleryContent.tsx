@@ -94,7 +94,7 @@ export default function GalleryContent() {
               <Image
                 src={project.image}
                 alt={project.title}
-                fill
+                fill sizes="100vw"
                 className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />

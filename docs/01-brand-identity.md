@@ -10,7 +10,7 @@
 | **Business Name** | Arsh Enterprises |
 | **Industry** | Premium Home & Commercial Protection Solutions (Invisible Grills, Mosquito Nets, PVC Folding Partition Doors) |
 | **Founded** | ~6 years ago (established local player, not a startup — this matters, we lead with experience) |
-| **Location** | Shop No. 03, Orchid Tulip, Jangid Enclave, Kanakia Road, Mira Road East, Thane, Mumbai, Maharashtra – 401107 |
+| **Location** | Shop No. 13A, Orchid Tulip Building, Jangid Enclave, Kanakia Road, Mira Road East, Thane, Mumbai, Maharashtra – 401107 |
 | **Service Area** | Mumbai & Thane region (we do NOT claim pan-Maharashtra — honesty builds trust) |
 | **WhatsApp** | +91 87556 20718 |
 | **Instagram** | @arsh_enterprises_0 (1,732+ followers, 115.7K views in last 30 days — active, proven social proof) |

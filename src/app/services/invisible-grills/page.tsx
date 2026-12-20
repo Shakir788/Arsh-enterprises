@@ -36,7 +36,7 @@ export default function InvisibleGrillsPage() {
         <Image
           src="/images/services/invisible-grills.webp"
           alt="Invisible Grills installation"
-          fill
+          fill sizes="100vw"
           className="object-cover"
           priority
         />
@@ -64,7 +64,7 @@ export default function InvisibleGrillsPage() {
             elderly family members.
           </p>
           <p>
-            Every installation uses SS bolts and aluminium ferrules for
+            Every installation uses SS 316 wire and aluminium ferrules for
             precision tensioning — meaning your grill stays taut and secure
             for years, without rust bleeding onto your walls or window
             frames.

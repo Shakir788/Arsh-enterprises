@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { motion, type Variants, useInView } from "framer-motion";
+import dynamic from "next/dynamic";
+import {
+  motion,
+  type Variants,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+
+/* 3D wire scene loads after first paint so it never blocks the headline. */
+const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 const EASE_LUXURY = [0.16, 1, 0.3, 1] as const;
 
@@ -25,6 +36,19 @@ const fadeUp: Variants = {
 export default function Hero() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [sceneReady, setSceneReady] = useState(false);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
+  const sy = useSpring(my, { stiffness: 60, damping: 20 });
+  const textX = useTransform(sx, (v) => v * -14);
+  const textY = useTransform(sy, (v) => v * -10);
+
+  const handleHeroMove = (e: React.MouseEvent<HTMLElement>) => {
+    mx.set(e.clientX / window.innerWidth - 0.5);
+    my.set(e.clientY / window.innerHeight - 0.5);
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
@@ -36,36 +60,38 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative flex min-h-screen w-full flex-col overflow-hidden">
-      {/* Background video — slow Ken Burns zoom for cinematic depth */}
-      <motion.video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster="/images/hero-poster.webp"
-        initial={{ scale: 1.15 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 8, ease: "easeOut" }}
-        className="absolute inset-0 h-full w-full object-cover"
-      >
-        <source
-          src="https://videos.pexels.com/video-files/35082942/14862655_1920_1080_60fps.mp4"
-          type="video/mp4"
-        />
-      </motion.video>
-
+    <section
+      onMouseMove={handleHeroMove}
+      className="relative flex min-h-screen w-full flex-col overflow-hidden"
+    >
       {/* Vignette + gradient overlay for legibility and depth */}
       <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/60 to-background/95" />
       <div className="absolute inset-0 bg-gradient-to-r from-background/75 via-transparent to-background/20" />
       <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_center,transparent_40%,rgba(11,17,20,0.6)_100%)]" />
+
+      {/* 3D steel-wire scene with gold light sweep */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: sceneReady ? 1 : 0 }}
+        transition={{ duration: 1.6, ease: "easeOut" }}
+        className="pointer-events-none absolute inset-0"
+      >
+        <HeroScene onReady={() => setSceneReady(true)} />
+      </motion.div>
+
+      {/* Keeps the headline readable over the wires */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/80 via-background/30 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_at_80%_60%,rgba(200,154,74,0.10),transparent_55%)]" />
 
       {/* Film grain texture for cinematic feel */}
       <div className="film-grain pointer-events-none absolute inset-0 opacity-[0.04]" />
 
       {/* Content — flex layout guarantees no overlap regardless of viewport height */}
       <div className="relative z-10 flex flex-1 flex-col justify-center px-6 py-32 md:py-40">
-        <div className="mx-auto w-full max-w-7xl">
+        <motion.div
+          style={{ x: textX, y: textY }}
+          className="mx-auto w-full max-w-7xl"
+        >
           <motion.p
             initial="hidden"
             animate="visible"
@@ -148,7 +174,7 @@ export default function Hero() {
               View Our Work
             </a>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Bottom row — stats card + scroll indicator, always below content, never overlapping */}

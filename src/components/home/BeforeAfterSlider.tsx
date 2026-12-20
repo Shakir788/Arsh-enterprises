@@ -61,7 +61,7 @@ function SliderCard({ pair }: { pair: BeforeAfterPair }) {
       <Image
         src={pair.after}
         alt={`${pair.title} — after`}
-        fill
+        fill sizes="100vw"
         className="pointer-events-none object-cover"
       />
 
@@ -73,7 +73,7 @@ function SliderCard({ pair }: { pair: BeforeAfterPair }) {
         <Image
           src={pair.before}
           alt={`${pair.title} — before`}
-          fill
+          fill sizes="100vw"
           className="object-cover"
         />
       </div>

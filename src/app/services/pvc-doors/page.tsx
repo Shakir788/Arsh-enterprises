@@ -32,7 +32,7 @@ export default function PvcDoorsPage() {
         <Image
           src="/images/services/pvc-doors.webp"
           alt="PVC Folding Doors installation"
-          fill
+          fill sizes="100vw"
           className="object-cover"
           priority
         />
