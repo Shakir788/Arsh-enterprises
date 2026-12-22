@@ -1,5 +1,5 @@
 import Navbar from "@/components/layout/Navbar";
-import Hero from "@/components/home/Hero";
+import StoryHero from "@/components/home/StoryHero";
 import About from "@/components/home/About";
 import Services from "@/components/home/Services";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <main>
       <Navbar />
-      <Hero />
+      <StoryHero />
       <About />
       <Services />
       <WhyChooseUs />
