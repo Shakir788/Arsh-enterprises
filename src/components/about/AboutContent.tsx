@@ -249,7 +249,7 @@ export default function AboutContent() {
             </h2>
           </motion.div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
             {RANGE.map((item, i) => (
               <motion.div
                 key={item.title}
@@ -270,7 +270,7 @@ export default function AboutContent() {
                     className="object-cover transition-transform duration-700 ease-luxury group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-6">
+                  <div className="absolute inset-x-0 bottom-0 p-3 md:p-6">
                     <h3 className="font-display text-xl text-text-primary">
                       {item.title}
                     </h3>

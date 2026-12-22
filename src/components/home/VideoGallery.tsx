@@ -66,7 +66,7 @@ function VideoCard({
 
       {!playing && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="gold-gradient flex h-16 w-16 items-center justify-center rounded-full shadow-lg">
+          <div className="gold-gradient flex h-10 w-10 items-center md:h-16 md:w-16 justify-center rounded-full shadow-lg">
             <svg width="20" height="20" viewBox="0 0 18 18" fill="none" className="translate-x-0.5">
               <path d="M4 2.5L15 9L4 15.5V2.5Z" fill="#0B1114" />
             </svg>
@@ -86,7 +86,7 @@ function VideoCard({
         <ExpandIcon />
       </button>
 
-      <div className="absolute inset-x-0 bottom-0 p-5">
+      <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
         <p className="text-base font-medium text-text-primary">{video.title}</p>
         <p className="mt-1 text-xs tracking-wide text-accent-gold">{video.tag}</p>
       </div>
@@ -202,7 +202,7 @@ export default function VideoGallery() {
           </h2>
         </motion.div>
 
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {VIDEOS.map((video, i) => (
             <VideoCard key={video.title} video={video} index={i} onOpen={setActive} />
           ))}

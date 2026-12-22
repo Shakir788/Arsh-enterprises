@@ -32,7 +32,7 @@ export default function InvisibleGrillsPage() {
       <Navbar />
 
       {/* Mini hero */}
-      <section className="relative flex h-[70vh] min-h-[500px] items-end overflow-hidden">
+      <section className="relative flex h-[45vh] min-h-[320px] md:h-[70vh] md:min-h-[500px] items-end overflow-hidden">
         <Image
           src="/images/services/invisible-grills.webp"
           alt="Invisible Grills installation"

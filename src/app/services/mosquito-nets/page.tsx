@@ -55,7 +55,7 @@ export default function MosquitoNetsPage() {
       <Navbar />
 
       {/* Mini hero */}
-      <section className="relative flex h-[70vh] min-h-[500px] items-end overflow-hidden">
+      <section className="relative flex h-[45vh] min-h-[320px] md:h-[70vh] md:min-h-[500px] items-end overflow-hidden">
         <Image
           src="/images/services/mosquito-nets.webp"
           alt="Mosquito Nets installation"
@@ -88,7 +88,7 @@ export default function MosquitoNetsPage() {
 
       {/* Variant comparison grid */}
       <section className="px-6 pb-24 md:pb-40">
-        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
           {VARIANTS.map((variant) => (
             <div key={variant.name} className="glass-panel overflow-hidden">
               <div className="relative aspect-[4/5] w-full">
@@ -99,11 +99,11 @@ export default function MosquitoNetsPage() {
                   className="object-cover"
                 />
               </div>
-              <div className="p-5">
-                <h3 className="font-display text-lg text-text-primary">
+              <div className="p-3 md:p-5">
+                <h3 className="font-display text-base text-text-primary md:text-lg">
                   {variant.name}
                 </h3>
-                <p className="mt-2 text-sm text-text-secondary">
+                <p className="mt-2 text-xs text-text-secondary md:text-sm">
                   {variant.description}
                 </p>
               </div>

@@ -47,14 +47,14 @@ const SERVICES = [
 
 export default function Services() {
   return (
-    <section className="bg-background px-6 py-24 md:py-40">
+    <section className="bg-background px-4 py-16 md:px-6 md:py-40">
       <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: EASE_LUXURY }}
-          className="mb-16 max-w-2xl"
+          className="mb-8 max-w-2xl md:mb-16"
         >
           <p className="mb-4 text-sm font-medium tracking-[0.2em] text-accent-gold">
             OUR RANGE
@@ -65,7 +65,7 @@ export default function Services() {
           </h2>
         </motion.div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
           {SERVICES.map((service, i) => (
             <motion.div
               key={service.title}
@@ -86,7 +86,7 @@ export default function Services() {
                 <Image
                   src={service.image}
                   alt={service.title}
-                  fill sizes="100vw"
+                  fill sizes="(min-width: 1024px) 33vw, 50vw"
                   className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
                 />
 
@@ -94,12 +94,12 @@ export default function Services() {
                 <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-background/10" />
 
                 {/* Content */}
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <h3 className="font-display text-xl font-medium text-text-primary">
+                <div className="absolute inset-x-0 bottom-0 p-3 md:p-6">
+                  <h3 className="font-display text-base font-medium leading-snug text-text-primary md:text-xl">
                     {service.title}
                   </h3>
                   <span className="mt-1 block h-px w-0 bg-accent-gold transition-all duration-500 ease-luxury group-hover:w-12" />
-                  <p className="mt-3 text-sm text-text-secondary">
+                  <p className="mt-1 text-xs text-text-secondary md:mt-3 md:text-sm">
                     {service.tagline}
                   </p>
                 </div>

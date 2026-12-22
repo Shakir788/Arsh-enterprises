@@ -79,7 +79,7 @@ export default function GalleryContent() {
       </motion.div>
 
       {/* Grid */}
-      <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div layout className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {filtered.map((project) => (
             <motion.div
@@ -98,11 +98,11 @@ export default function GalleryContent() {
                 className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
+              <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
                 <p className="text-xs font-medium tracking-wide text-accent-gold">
                   {project.category}
                 </p>
-                <h3 className="mt-1 font-display text-lg text-text-primary">
+                <h3 className="mt-1 font-display text-sm text-text-primary md:text-lg">
                   {project.title}
                 </h3>
               </div>

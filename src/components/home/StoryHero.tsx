@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { preload } from "react-dom";
 
 /* ------------------------------------------------------------------ */
 /*  Scroll-driven cinematic hero                                        */
@@ -129,6 +130,10 @@ const CARDS = [
   },
 ];
 
+const PHONE_EXTRA = 0; // extra scroll (reel seconds) for the phone card stack
+const CARD_START = 13.0;
+const CARD_GAP = 1.15;
+
 const WHATSAPP_URL =
   "https://wa.me/918755620718?text=Hi%2C%20I%27d%20like%20a%20free%20measurement%20for%20my%20home.";
 
@@ -153,9 +158,14 @@ export default function StoryHero() {
   const hintRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const bridgeRef = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const pcardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const endHintRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(-1);
+
+  useEffect(() => {
+    CARDS.forEach((c) => preload(c.img, { as: "image" }));
+  }, []);
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
@@ -177,7 +187,8 @@ export default function StoryHero() {
     const hint = hintRef.current;
     const stats = statsRef.current;
     const bridge = bridgeRef.current;
-    const list = listRef.current;
+    const backdrop = backdropRef.current;
+    const pcards = pcardRefs.current.filter((c): c is HTMLDivElement => c !== null);
     const endHint = endHintRef.current;
     const cards = cardRefs.current.filter(
       (c): c is HTMLAnchorElement => c !== null
@@ -185,17 +196,17 @@ export default function StoryHero() {
     if (
       !story || !stage || !view || !plate || !head || !word ||
       !tower || !towerPlate || !script || !scriptText || !shade || !room || !wires ||
-      !build || !para || !hint || !stats || !bridge || !list || !endHint || cards.length < 4
+      !build || !para || !hint || !stats || !bridge || !backdrop || !endHint || cards.length < 4 || pcards.length < 4
     ) {
       return;
     }
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.history.scrollRestoration = "manual"; window.scrollTo(0, 0); const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     type CardPos = { x: number; y: number; w: number; side: "l" | "r"; row: 0 | 1 };
     const L = {
       W: 0, H: 0, s: 1, phone: false, sc: 1, ox: 0, oy: 0,
-      gx: 0, gy: 0, gw: 0, gh: 0, sEnd: 1, gyEnd: 0,
+      gx: 0, gy: 0, gw: 0, gh: 0, sEnd: 1, gyEnd: 0, range: 6.6,
       cards: [] as CardPos[],
     };
 
@@ -215,7 +226,9 @@ export default function StoryHero() {
         ? Math.min(W / 390, H / 700, 1.9)
         : clamp(Math.min(W / 1440, H / 900), 0.62, 1.35);
       stage.style.setProperty("--s", String(s));
-      story.style.height = `${H * 4.4}px`;
+      const range = 6.6 + (phone ? PHONE_EXTRA : 0);
+      L.range = range;
+      story.style.height = `${H + 3.4 * H * (range / 6.6)}px`;
 
       const sc = Math.max(W / PW, H / PH);
       const pw = PW * sc;
@@ -309,7 +322,7 @@ export default function StoryHero() {
       let cs = s;
       let cw = 266 * s;
       if (phone) {
-        cw = Math.min(266 * s * 0.9, (W - 32 * s - gap) / 2);
+        cw = W * 0.24;
         cs = cw / 266;
       }
       setCs(cs);
@@ -319,7 +332,7 @@ export default function StoryHero() {
       {
         let guard = 0;
         let phF = 1;
-        const limit = phone ? 0.46 * H : bottom - top;
+        const limit = phone ? 0.7 * H : bottom - top;
         const minCs = phone ? 0.45 : s * 0.5;
         cards.forEach((c) => c.style.setProperty("--ph", "1"));
         while (2 * h + gap > limit && guard++ < 30) {
@@ -361,7 +374,7 @@ export default function StoryHero() {
           { x: (W * (1221 - 12)) / 1418 - cw, y: y2, w: cw, side: "r", row: 1 },
         ];
       }
-      L.cards = pos;
+      if (phone) { const a = 6, b = 6 + W * 0.05, y1 = H * 0.2, y2 = Math.max(H * 0.57, y1 + h + 12); pos = [{ x: a, y: y1, w: cw, side: "l", row: 0 }, { x: document.documentElement.clientWidth - a - cw, y: y1, w: cw, side: "r", row: 0 }, { x: b, y: y2, w: cw, side: "l", row: 1 }, { x: document.documentElement.clientWidth - b - cw, y: y2, w: cw, side: "r", row: 1 }]; } L.cards = pos;
 
       /* Final window position / scale */
       L.sEnd = phone ? Math.min(1, (0.92 * W) / gw) : 1;
@@ -371,10 +384,17 @@ export default function StoryHero() {
         L.gyEnd = Math.max(minGy, H * 0.44);
       }
       cards.forEach((c) => {
-        c.style.display = phone ? "none" : "block";
+        c.style.display = "block";
       });
-      list.style.display = phone ? "block" : "none";
-      endHint.style.display = phone ? "flex" : "none";
+      pcards.forEach((c) => {
+        c.style.display = "none";
+        c.style.left = "12px";
+        c.style.top = "76px";
+        c.style.width = `${W - 24}px`;
+        c.style.height = `${H - 76 - 14}px`;
+      });
+      backdrop.style.display = "none";
+      endHint.style.display = "none";
     };
 
     /* ------------------------------ render loop ------------------------------ */
@@ -383,6 +403,10 @@ export default function StoryHero() {
     let t0 = 0;
     let started = reduce;
     let pCur = 0;
+
+    const put = (el: HTMLElement, prop: "visibility" | "pointerEvents", v: string) => {
+      if (el.style[prop] !== v) el.style[prop] = v;
+    };
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -400,7 +424,7 @@ export default function StoryHero() {
         pCur += (pT - pCur) * (1 - Math.exp(-dt / 0.187));
         if (Math.abs(pT - pCur) < 1e-4) pCur = pT;
       }
-      const T = reduce ? (pCur < 0.5 ? 6 : 14) : 6.8 + pCur * 6.6;
+      const T = reduce ? (pCur < 0.5 ? 6 : L.phone ? 17.9 : 14) : 6.8 + pCur * L.range;
       const { W, H, s } = L;
 
       /* intro */
@@ -448,12 +472,24 @@ export default function StoryHero() {
       for (const el of [build, para, hint, shade, stats]) {
         el.style.opacity = String(bo);
         el.style.transform = el === shade ? "none" : `translateY(${by}px)`;
-        el.style.pointerEvents = bo > 0.6 ? "auto" : "none";
+        put(el, "visibility", bo > 0.002 ? "visible" : "hidden");
+        put(el, "pointerEvents", el !== shade && bo > 0.6 ? "auto" : "none");
       }
-      shade.style.pointerEvents = "none";
 
-      bridge.style.opacity = String(win(T, 11.6, 13.4));
-      endHint.style.opacity = String(win(T, 12.4, 13.2));
+      bridge.style.opacity = L.phone ? "0" : String(win(T, 11.6, 13.4));
+      endHint.style.opacity = String(win(T, 12.0, 12.6) * (1 - win(T, CARD_START, CARD_START + 0.5)));
+      if (L.phone) {
+        backdrop.style.opacity = String(win(T, CARD_START, CARD_START + 0.9));
+        pcards.forEach((el, i) => {
+          const a = CARD_START + i * CARD_GAP;
+          const t = easeCard(win(T, a, a + 0.9));
+          const n = i < 3 ? easeCard(win(T, a + CARD_GAP, a + CARD_GAP + 0.9)) : 0;
+          put(el, "visibility", t > 0.001 ? "visible" : "hidden");
+          el.style.transform = `translate3d(0, ${lerp(H, 0, t)}px, 0) scale(${1 - 0.05 * n})`;
+          el.style.opacity = String(1 - 0.45 * n);
+          put(el, "pointerEvents", t > 0.95 && n < 0.5 ? "auto" : "none");
+        });
+      }
 
       /* room */
       const roomOn = T >= 8.98;
@@ -469,9 +505,9 @@ export default function StoryHero() {
         const b = c.row === 0 ? 13.1 : 13.3;
         const t = easeCard(win(T, a, b));
         const startX = c.side === "l" ? -(c.x + c.w + 40) : W + 40;
-        el.style.visibility = t > 0.001 ? "visible" : "hidden";
-        el.style.transform = `translate(${lerp(startX, c.x, t)}px, ${c.y}px)`;
-        el.style.pointerEvents = t > 0.95 ? "auto" : "none";
+        put(el, "visibility", t > 0.001 ? "visible" : "hidden");
+        el.style.transform = `translate3d(${lerp(startX, c.x, t)}px, ${c.y}px, 0)`;
+        put(el, "pointerEvents", t > 0.95 ? "auto" : "none");
       });
     };
 
@@ -729,7 +765,97 @@ export default function StoryHero() {
           <span className="block h-10 w-px bg-accent-gold/80" />
         </div>
 
-        {/* 9. Service cards */}
+        {/* Phone: full-screen cards that stack up one after another, tap to open */}
+        <div
+          ref={backdropRef}
+          className="pointer-events-none absolute inset-0"
+          style={{ opacity: 0, background: "#11191d", display: "none" }}
+        />
+        {CARDS.map((c, i) => {
+          const isOpen = open === i;
+          return (
+            <div
+              key={`phone-${c.title}`}
+              ref={(el) => {
+                pcardRefs.current[i] = el;
+              }}
+              className="absolute origin-top overflow-hidden rounded-3xl border border-accent-gold/20 will-change-transform"
+              style={{
+                display: "none",
+                visibility: "hidden",
+                backgroundImage: `url(${c.img}), linear-gradient(135deg,#2a2650,#c98a52)`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-label={`${c.title} details`}
+                onClick={() => setOpen(isOpen ? -1 : i)}
+                className="absolute inset-0 h-full w-full"
+              >
+                <span
+                  className="absolute inset-0 transition-all duration-500"
+                  style={{
+                    background: isOpen
+                      ? "linear-gradient(to top, rgba(8,12,22,.96) 20%, rgba(8,12,22,.62) 68%, rgba(8,12,22,.3))"
+                      : "linear-gradient(to top, rgba(8,12,22,.9) 0%, rgba(8,12,22,.15) 55%, transparent)",
+                  }}
+                />
+              </button>
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-medium tracking-[0.25em] text-accent-gold">
+                      {String(i + 1).padStart(2, "0")} / 04
+                    </p>
+                    <h3 className="mt-1 font-display text-3xl leading-tight text-white">
+                      {c.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-white/75">{c.sub}</p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/30 text-2xl font-light text-white transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
+                  >
+                    +
+                  </span>
+                </div>
+
+                <div
+                  className="grid transition-[grid-template-rows] duration-500 ease-out"
+                  style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pointer-events-auto pt-5">
+                      <p className="text-[15px] leading-relaxed text-white/85">{c.detail}</p>
+                      <div className="mt-5 flex gap-3">
+                        <Link
+                          href={c.href}
+                          className="gold-gradient flex-1 rounded-sm py-3.5 text-center text-sm font-semibold text-background"
+                        >
+                          Know More
+                        </Link>
+                        <a
+                          href={WHATSAPP_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 rounded-sm border border-white/35 py-3.5 text-center text-sm font-medium text-white"
+                        >
+                          Free Measurement
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* 9. Service cards (desktop) */}
         {CARDS.map((c, i) => (
           <Link
             key={c.title}
@@ -758,19 +884,19 @@ export default function StoryHero() {
             <div style={{ padding: `${csPx(10)} ${csPx(6)} 0` }}>
               <p
                 className="font-medium text-[#24233a]"
-                style={{ fontSize: `max(13px, ${csPx(15)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ fontSize: `max(11px, ${csPx(15)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 {c.title}
               </p>
               <p
                 className="text-[#8d8ca0]"
-                style={{ marginTop: csPx(3), fontSize: `max(11px, ${csPx(12.5)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ marginTop: csPx(3), fontSize: `max(9px, ${csPx(12.5)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 {c.sub}
               </p>
               <p
                 className="font-semibold text-[#a9742a]"
-                style={{ marginTop: csPx(12), fontSize: `max(11px, ${csPx(12)})`, letterSpacing: "0.14em", fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ marginTop: csPx(12), fontSize: `max(9px, ${csPx(12)})`, letterSpacing: "0.14em", fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 EXPLORE &rarr;
               </p>
@@ -789,108 +915,6 @@ export default function StoryHero() {
           </svg>
         </div>
 
-        <div className="film-grain pointer-events-none absolute inset-0 opacity-[0.04]" />
-      </div>
-    </section>
-
-    {/* Phone only: big full-width cards that open on tap */}
-    <section
-      ref={listRef}
-      className="bg-surface px-4 pb-20 pt-6"
-      style={{ display: "none" }}
-      aria-label="Our solutions"
-    >
-      <div className="mx-auto max-w-xl">
-        <p className="mb-3 px-1 text-xs font-medium tracking-[0.25em] text-accent-gold">
-          OUR SOLUTIONS
-        </p>
-        <h2 className="mb-8 px-1 font-display text-3xl font-medium leading-tight text-text-primary">
-          Protection That Fits Your{" "}
-          <span className="italic text-accent-gold">Space</span>
-        </h2>
-        <div className="flex flex-col gap-5">
-          {CARDS.map((c, i) => {
-            const isOpen = open === i;
-            return (
-              <article
-                key={c.title}
-                className="relative overflow-hidden rounded-3xl border border-accent-gold/15"
-                style={{
-                  height: "min(74svh, 640px)",
-                  backgroundImage: `url(${c.img}), linear-gradient(135deg,#2a2650,#c98a52)`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-label={`${c.title} details`}
-                  onClick={() => setOpen(isOpen ? -1 : i)}
-                  className="absolute inset-0 h-full w-full"
-                >
-                  <span
-                    className="absolute inset-0 transition-all duration-500"
-                    style={{
-                      background: isOpen
-                        ? "linear-gradient(to top, rgba(8,12,22,.96) 15%, rgba(8,12,22,.6) 65%, rgba(8,12,22,.3))"
-                        : "linear-gradient(to top, rgba(8,12,22,.9) 0%, rgba(8,12,22,.15) 55%, transparent)",
-                    }}
-                  />
-                </button>
-
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-medium tracking-[0.25em] text-accent-gold">
-                        {String(i + 1).padStart(2, "0")}
-                      </p>
-                      <h3 className="mt-1 font-display text-2xl leading-tight text-white">
-                        {c.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-white/75">{c.sub}</p>
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/30 text-2xl font-light text-white backdrop-blur-sm transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
-                    >
-                      +
-                    </span>
-                  </div>
-
-                  <div
-                    className="grid transition-[grid-template-rows] duration-500 ease-out"
-                    style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="pointer-events-auto pt-5">
-                        <p className="text-[15px] leading-relaxed text-white/85">
-                          {c.detail}
-                        </p>
-                        <div className="mt-5 flex gap-3">
-                          <Link
-                            href={c.href}
-                            className="gold-gradient flex-1 rounded-sm py-3.5 text-center text-sm font-semibold text-background"
-                          >
-                            Know More
-                          </Link>
-                          <a
-                            href={WHATSAPP_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex-1 rounded-sm border border-white/35 py-3.5 text-center text-sm font-medium text-white"
-                          >
-                            Free Measurement
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
       </div>
     </section>
     </>

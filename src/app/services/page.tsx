@@ -51,7 +51,7 @@ export default function ServicesPage() {
       </section>
 
       <section className="px-6 pb-24 md:pb-40">
-        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
           {SERVICES.map((service) => (
             <Link
               key={service.title}
@@ -65,12 +65,12 @@ export default function ServicesPage() {
                 className="object-cover transition-transform duration-500 ease-luxury group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-background/10" />
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <h2 className="font-display text-xl font-medium text-text-primary">
+              <div className="absolute inset-x-0 bottom-0 p-3 md:p-6">
+                <h2 className="font-display text-base font-medium md:text-xl text-text-primary">
                   {service.title}
                 </h2>
                 <span className="mt-1 block h-px w-0 bg-accent-gold transition-all duration-500 ease-luxury group-hover:w-12" />
-                <p className="mt-3 text-sm text-text-secondary">
+                <p className="mt-1 text-xs text-text-secondary md:mt-3 md:text-sm">
                   {service.tagline}
                 </p>
               </div>
