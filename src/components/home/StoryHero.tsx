@@ -161,6 +161,7 @@ export default function StoryHero() {
   const backdropRef = useRef<HTMLDivElement>(null);
   const pcardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const endHintRef = useRef<HTMLDivElement>(null);
+  const finaleRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(-1);
 
   useEffect(() => {
@@ -190,13 +191,14 @@ export default function StoryHero() {
     const backdrop = backdropRef.current;
     const pcards = pcardRefs.current.filter((c): c is HTMLDivElement => c !== null);
     const endHint = endHintRef.current;
+    const finale = finaleRef.current;
     const cards = cardRefs.current.filter(
       (c): c is HTMLAnchorElement => c !== null
     );
     if (
       !story || !stage || !view || !plate || !head || !word ||
       !tower || !towerPlate || !script || !scriptText || !shade || !room || !roomImg ||
-      !build || !para || !hint || !stats || !bridge || !backdrop || !endHint || cards.length < 4 || pcards.length < 4
+      !build || !para || !hint || !stats || !bridge || !backdrop || !endHint || !finale || cards.length < 4 || pcards.length < 4
     ) {
       return;
     }
@@ -414,11 +416,11 @@ export default function StoryHero() {
       L.cards = pos;
 
       /* Final window position / scale */
-      L.sEnd = phone ? Math.min(1, (0.92 * W) / gw) : 1;
+      L.sEnd = phone ? Math.min(1, (1.04 * W) / gw) : 1;
       L.gyEnd = gy;
       if (phone) {
         const minGy = 90 + 10 * s + (gh * L.sEnd) / 2;
-        L.gyEnd = Math.max(minGy, H * 0.44);
+        L.gyEnd = Math.max(minGy, H * 0.48);
       }
       cards.forEach((c) => {
         c.style.display = phone ? "none" : "block";
@@ -495,7 +497,12 @@ export default function StoryHero() {
       const kc = Math.max(rw / W, rh / H);
       const pz = 1 + 0.3 * push * (1 - q);
 
-      const vt = `translate(${rcx}px, ${y1}px) scale(${pz}) translate(${-rcx}px, ${-y1}px) translate(${rcx}px, ${rcy + panY}px) scale(${kc * panS}) translate(${-W / 2}px, ${-H / 2}px)`;
+      /* Phone: shrink and lift the city so the whole skyline sits in the window */
+      const m = L.phone ? q : 0;
+      const kv = lerp(kc, Math.max(rw / (PW * L.sc), (rh / H) * 1.5), m);
+      const cy = lerp(rcy, y1 - 0.14 * rh - 0.36 * H * kv, m);
+
+      const vt = `translate(${rcx}px, ${y1}px) scale(${pz}) translate(${-rcx}px, ${-y1}px) translate(${rcx}px, ${cy + panY}px) scale(${kv * panS}) translate(${-W / 2}px, ${-H / 2}px)`;
       view.style.transform = vt;
       tower.style.transform = vt;
 
@@ -515,6 +522,7 @@ export default function StoryHero() {
 
       bridge.style.opacity = L.phone ? "0" : String(win(T, 11.6, 13.4));
       endHint.style.opacity = String(win(T, 12.0, 12.6) * (1 - win(T, CARD_START, CARD_START + 0.5)));
+      finale.style.opacity = L.phone ? String(win(T, 11.3, 12.2) * (1 - win(T, CARD_START, CARD_START + 0.5))) : "0";
       if (L.phone) {
         backdrop.style.opacity = String(win(T, CARD_START, CARD_START + 0.9));
         pcards.forEach((el, i) => {
@@ -929,6 +937,26 @@ export default function StoryHero() {
             </div>
           </Link>
         ))}
+
+        {/* Phone only: headline and trust numbers around the finished room */}
+        <div ref={finaleRef} className="pointer-events-none absolute inset-0 md:hidden" style={{ opacity: 0 }}>
+          <div className="absolute inset-x-0 top-[76px] px-5 text-center">
+            <p className="text-[11px] font-medium tracking-[0.25em] text-accent-gold">INVISIBLE GRILLS</p>
+            <p className="mt-2 font-display text-[min(30px,3.9svh)] leading-tight text-white">
+              Safety you can&apos;t see.
+              <br />
+              <span className="italic text-accent-gold">A view you keep.</span>
+            </p>
+          </div>
+          <div className="absolute inset-x-4 bottom-24 flex justify-around rounded-2xl border border-accent-gold/20 bg-black/55 py-3 text-center">
+            {[["6+", "Years"], ["1000+", "Clients"], ["SS 316", "Marine Grade"]].map(([n, l]) => (
+              <div key={l}>
+                <p className="font-display text-xl font-semibold text-white">{n}</p>
+                <p className="mt-0.5 text-[11px] text-white/65">{l}</p>
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div
           ref={endHintRef}
