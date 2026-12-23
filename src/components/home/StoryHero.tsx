@@ -265,7 +265,7 @@ export default function StoryHero() {
     const layout = () => {
       const W = document.documentElement.clientWidth;
       const H = stage.clientHeight;
-      const phone = H > 1.15 * W;
+      const phone = W < 768 || H > 1.15 * W;
       const s = phone
         ? Math.min(W / 390, H / 700, 1.9)
         : clamp(Math.min(W / 1440, H / 900), 0.62, 1.35);
@@ -889,7 +889,7 @@ export default function StoryHero() {
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            className="absolute left-0 top-0 block origin-top-left bg-white"
+            className="absolute left-0 top-0 block max-md:hidden! origin-top-left bg-white"
             style={{
               visibility: "hidden",
               width: csPx(266),
