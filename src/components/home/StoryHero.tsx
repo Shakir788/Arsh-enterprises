@@ -17,8 +17,8 @@ const TOWER = { x: 734, y: 316, w: 74, h: 544 }; // tower cut-out inside the her
 const HERO_TOP = "#021240";
 const ROOM_TOP = "#060f1a";
 const ROOM_BOTTOM = "#2d281e";
-const ROOM_LEFT = "linear-gradient(to bottom,#22222a,#25232b,#292522,#342913,#3d291e,#201d22,#1b181c,#1e1a1e)";
-const ROOM_RIGHT = "linear-gradient(to bottom,#5c370b,#8b5c24,#533511,#916739,#372418,#2e2729,#241f23,#01030b)";
+const ROOM_LEFT = ["#22222a", "#25232b", "#292522", "#342913", "#3d291e", "#201d22", "#1b181c", "#1e1a1e"];
+const ROOM_RIGHT = ["#5c370b", "#8b5c24", "#533511", "#916739", "#372418", "#2e2729", "#241f23", "#01030b"];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -130,7 +130,7 @@ const CARDS = [
   },
 ];
 
-const PHONE_EXTRA = 0; // extra scroll (reel seconds) for the phone card stack
+const PHONE_EXTRA = 4.6; // extra scroll (reel seconds) for the phone card stack
 const CARD_START = 13.0;
 const CARD_GAP = 1.15;
 
@@ -151,8 +151,8 @@ export default function StoryHero() {
   const scriptRef = useRef<HTMLDivElement>(null);
   const scriptTextRef = useRef<HTMLSpanElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
-  const roomRef = useRef<HTMLDivElement>(null);
-  const wiresRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLCanvasElement>(null);
+  const roomImgRef = useRef<HTMLImageElement>(null);
   const buildRef = useRef<HTMLDivElement>(null);
   const paraRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -181,7 +181,7 @@ export default function StoryHero() {
     const scriptText = scriptTextRef.current;
     const shade = shadeRef.current;
     const room = roomRef.current;
-    const wires = wiresRef.current;
+    const roomImg = roomImgRef.current;
     const build = buildRef.current;
     const para = paraRef.current;
     const hint = hintRef.current;
@@ -195,19 +195,20 @@ export default function StoryHero() {
     );
     if (
       !story || !stage || !view || !plate || !head || !word ||
-      !tower || !towerPlate || !script || !scriptText || !shade || !room || !wires ||
+      !tower || !towerPlate || !script || !scriptText || !shade || !room || !roomImg ||
       !build || !para || !hint || !stats || !bridge || !backdrop || !endHint || cards.length < 4 || pcards.length < 4
     ) {
       return;
     }
 
-    window.history.scrollRestoration = "manual"; window.scrollTo(0, 0); const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     type CardPos = { x: number; y: number; w: number; side: "l" | "r"; row: 0 | 1 };
     const L = {
       W: 0, H: 0, s: 1, phone: false, sc: 1, ox: 0, oy: 0,
       gx: 0, gy: 0, gw: 0, gh: 0, sEnd: 1, gyEnd: 0, range: 6.6,
       cards: [] as CardPos[],
+      dpr: 1,
     };
 
     const fit = (el: HTMLElement, target: number) => {
@@ -218,8 +219,51 @@ export default function StoryHero() {
       return fs;
     };
 
+    /* The room is painted on a screen-sized canvas: phones fail to render
+       one huge scaled-up HTML layer and show only pieces of it. */
+    const ctx = room.getContext("2d");
+    let roomKey = "";
+    const drawRoom = (S: number, gy: number) => {
+      const ready = roomImg.complete && roomImg.naturalWidth > 0;
+      const key = `${S}|${gy}|${ready}`;
+      if (!ctx || !ready || key === roomKey) return;
+      roomKey = key;
+      const { dpr, sc, gx, ox, oy } = L;
+      const pw = PW * sc;
+      const ph = PH * sc;
+      const far = 4000;
+      const fill = (x: number, y: number, w: number, h: number, style: string | CanvasGradient) => {
+        ctx.fillStyle = style;
+        ctx.fillRect(x, y, w, h);
+      };
+      const vertical = (y: number, h: number, colors: string[]) => {
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
+        return g;
+      };
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, room.width, room.height);
+      ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * (gx - S * (gx - ox)), dpr * (gy - S * (L.gy - oy)));
+
+      fill(-far, -far, pw + 2 * far, far + 1, ROOM_TOP);
+      const floor = ctx.createLinearGradient(0, ph, 0, ph + 700);
+      floor.addColorStop(0, ROOM_BOTTOM);
+      floor.addColorStop(1, "#14110d");
+      fill(-far, ph - 1, pw + 2 * far, far, floor);
+      fill(-far, 0, far + 1, ph, vertical(0, ph, ROOM_LEFT));
+      fill(pw - 1, 0, far, ph, vertical(0, ph, ROOM_RIGHT));
+
+      const lw = Math.max(0.8, 1.1 * sc);
+      const right = (GLASS.cx + GLASS.w / 2) * sc;
+      for (let x = (GLASS.cx - GLASS.w / 2) * sc; x < right; x += 12 * sc) {
+        fill(x, (GLASS.cy - GLASS.h / 2) * sc, lw, GLASS.h * sc, "rgba(232,238,250,0.55)");
+      }
+      ctx.drawImage(roomImg, 0, 0, pw, ph);
+    };
+
     const layout = () => {
-      const W = window.innerWidth;
+      const W = document.documentElement.clientWidth;
       const H = stage.clientHeight;
       const phone = H > 1.15 * W;
       const s = phone
@@ -252,17 +296,10 @@ export default function StoryHero() {
         el.style.width = `${pw}px`;
         el.style.height = `${ph}px`;
       }
-      room.style.width = `${pw}px`;
-      room.style.height = `${ph}px`;
-      {
-        const sp = 12 * sc;
-        const lw = Math.max(0.8, 1.1 * sc);
-        wires.style.left = `${(GLASS.cx - GLASS.w / 2) * sc}px`;
-        wires.style.top = `${(GLASS.cy - GLASS.h / 2) * sc}px`;
-        wires.style.width = `${GLASS.w * sc}px`;
-        wires.style.height = `${GLASS.h * sc}px`;
-        wires.style.backgroundImage = `repeating-linear-gradient(90deg, rgba(232,238,250,0.55) 0px, rgba(232,238,250,0.55) ${lw}px, transparent ${lw}px, transparent ${sp}px)`;
-      }
+      L.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      room.width = Math.round(W * L.dpr);
+      room.height = Math.round(H * L.dpr);
+      roomKey = "";
 
       /* Headline: "VIEW" (behind the tower), script and kicker (in front) */
       const wordW = phone ? W - 40 * s : Math.min(W * 0.6, H * 1.55);
@@ -322,7 +359,7 @@ export default function StoryHero() {
       let cs = s;
       let cw = 266 * s;
       if (phone) {
-        cw = W * 0.24;
+        cw = Math.min(266 * s * 0.9, (W - 32 * s - gap) / 2);
         cs = cw / 266;
       }
       setCs(cs);
@@ -332,7 +369,7 @@ export default function StoryHero() {
       {
         let guard = 0;
         let phF = 1;
-        const limit = phone ? 0.7 * H : bottom - top;
+        const limit = phone ? 0.46 * H : bottom - top;
         const minCs = phone ? 0.45 : s * 0.5;
         cards.forEach((c) => c.style.setProperty("--ph", "1"));
         while (2 * h + gap > limit && guard++ < 30) {
@@ -374,7 +411,7 @@ export default function StoryHero() {
           { x: (W * (1221 - 12)) / 1418 - cw, y: y2, w: cw, side: "r", row: 1 },
         ];
       }
-      if (phone) { const a = 6, b = 6 + W * 0.05, y1 = H * 0.2, y2 = Math.max(H * 0.57, y1 + h + 12); pos = [{ x: a, y: y1, w: cw, side: "l", row: 0 }, { x: document.documentElement.clientWidth - a - cw, y: y1, w: cw, side: "r", row: 0 }, { x: b, y: y2, w: cw, side: "l", row: 1 }, { x: document.documentElement.clientWidth - b - cw, y: y2, w: cw, side: "r", row: 1 }]; } L.cards = pos;
+      L.cards = pos;
 
       /* Final window position / scale */
       L.sEnd = phone ? Math.min(1, (0.92 * W) / gw) : 1;
@@ -384,17 +421,17 @@ export default function StoryHero() {
         L.gyEnd = Math.max(minGy, H * 0.44);
       }
       cards.forEach((c) => {
-        c.style.display = "block";
+        c.style.display = phone ? "none" : "block";
       });
       pcards.forEach((c) => {
-        c.style.display = "none";
+        c.style.display = phone ? "block" : "none";
         c.style.left = "12px";
         c.style.top = "76px";
         c.style.width = `${W - 24}px`;
         c.style.height = `${H - 76 - 14}px`;
       });
-      backdrop.style.display = "none";
-      endHint.style.display = "none";
+      backdrop.style.display = phone ? "block" : "none";
+      endHint.style.display = phone ? "flex" : "none";
     };
 
     /* ------------------------------ render loop ------------------------------ */
@@ -495,7 +532,7 @@ export default function StoryHero() {
       const roomOn = T >= 8.98;
       room.style.visibility = roomOn ? "visible" : "hidden";
       if (roomOn) {
-        room.style.transform = `translate(${L.gx}px, ${gy}px) scale(${S}) translate(${-(L.gx - L.ox)}px, ${-(L.gy - L.oy)}px)`;
+        drawRoom(S, gy);
       }
 
       /* cards */
@@ -625,24 +662,13 @@ export default function StoryHero() {
         />
 
         {/* 6. Room photo (window keyed to transparent) with the grill wires behind it */}
-        <div ref={roomRef} className={`${layerCls} pointer-events-none`} style={{ visibility: "hidden" }}>
-          <div className="absolute bottom-full left-0 w-full" style={{ height: 4000, background: ROOM_TOP }} />
-          <div
-            className="absolute left-0 top-full w-full"
-            style={{ height: 4000, background: `linear-gradient(${ROOM_BOTTOM}, #14110d 700px, #0b0907)` }}
-          />
-          <div className="absolute right-full top-0 h-full" style={{ width: 4000, background: ROOM_LEFT }} />
-          <div className="absolute left-full top-0 h-full" style={{ width: 4000, background: ROOM_RIGHT }} />
-          <div ref={wiresRef} className="absolute" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/story/room.webp"
-            alt=""
-            draggable={false}
-            decoding="async"
-            className="relative block h-full w-full select-none"
-          />
-        </div>
+        <canvas
+          ref={roomRef}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          style={{ visibility: "hidden" }}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={roomImgRef} src="/images/story/room.webp" alt="" className="hidden" />
 
         {/* Fade into the site background so the next section blends in */}
         <div
@@ -884,19 +910,19 @@ export default function StoryHero() {
             <div style={{ padding: `${csPx(10)} ${csPx(6)} 0` }}>
               <p
                 className="font-medium text-[#24233a]"
-                style={{ fontSize: `max(11px, ${csPx(15)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ fontSize: `max(13px, ${csPx(15)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 {c.title}
               </p>
               <p
                 className="text-[#8d8ca0]"
-                style={{ marginTop: csPx(3), fontSize: `max(9px, ${csPx(12.5)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ marginTop: csPx(3), fontSize: `max(11px, ${csPx(12.5)})`, fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 {c.sub}
               </p>
               <p
                 className="font-semibold text-[#a9742a]"
-                style={{ marginTop: csPx(12), fontSize: `max(9px, ${csPx(12)})`, letterSpacing: "0.14em", fontFamily: "var(--font-body), system-ui, sans-serif" }}
+                style={{ marginTop: csPx(12), fontSize: `max(11px, ${csPx(12)})`, letterSpacing: "0.14em", fontFamily: "var(--font-body), system-ui, sans-serif" }}
               >
                 EXPLORE &rarr;
               </p>
